@@ -34,6 +34,7 @@ import { useFreight } from "@/hooks/use-calculator-freight";
 import { formatFreightDestinationAddress } from "@/utils/freight-address";
 import { ordersService } from "@/services/orders";
 import { rememberOrder } from "@/utils/my-orders";
+import { saveOrderDeliveryEstimate } from "@/utils/order-delivery-estimate";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
 import {
   getReservedStockInCart,
@@ -1303,6 +1304,9 @@ const CartSidebar = () => {
       const orderId = result.id;
       const orderNumber = result.orderNumber;
       const createdAt = new Date().toISOString();
+      if (deliveryEstimatedTime) {
+        saveOrderDeliveryEstimate(orderId, deliveryEstimatedTime);
+      }
       // Cartão online segue direto para a operadora. Nos demais, o pedido só entra em "Meus pedidos de hoje"
       // depois do clique em "Enviar via WhatsApp" (ou já aqui, se a loja não tem WhatsApp para receber).
       if (paymentMethod === "Cartão de Crédito Online" || !storeSettings?.phone?.replace(/\D/g, "")) {

@@ -22,6 +22,8 @@ import { useNoIndex } from "@/hooks/useNoIndex";
 import { formatWhatsAppNumber } from "@/utils/phone";
 import { formatPaymentMethod } from "@/utils/payment-method";
 import { formatOrderStatus } from "@/utils/order-status";
+import { useFreight } from "@/hooks/use-calculator-freight";
+import { getOrderDeliveryEstimate, saveOrderDeliveryEstimate } from "@/utils/order-delivery-estimate";
 import { toast } from "sonner";
 
 const formatPrice = (price: number) => `R$ ${price.toFixed(2).replace(".", ",")}`;
@@ -57,6 +59,9 @@ export default function OrderSuccessPage() {
   const [order, setOrder] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [deliveryEstimatedTime, setDeliveryEstimatedTime] = useState<string | null>(null);
+  const { calculate: calculateFreight } = useFreight();
+  const attemptedEstimateForOrderRef = useRef<string | null>(null);
 
   const transactionId = searchParams.get("transaction_id") || searchParams.get("transaction_nsu");
   const slug = searchParams.get("slug");
@@ -107,6 +112,64 @@ export default function OrderSuccessPage() {
       isMounted = false;
     };
   }, [id, transactionId, slug]);
+
+  const isOrderStorePickup = order?.deliveryModality === "STORE_PICKUP";
+  const isOrderCompleted = order?.status === "COMPLETED";
+  const isOrderCancelled = order?.status === "CANCELLED";
+
+  // Recupera a estimativa salva no checkout (sobrevive à saída da CartSidebar no Mercado Pago e InfinitePay)
+  // e, se não houver cache local (ex.: abriu em outro navegador), recalcula uma vez pelo endereço com useFreight (+15/+25 min).
+  useEffect(() => {
+    if (!order?.id || isOrderStorePickup) {
+      setDeliveryEstimatedTime(null);
+      return;
+    }
+
+    const fromOrderOrCache =
+      (typeof order.estimatedTimeStr === "string" && order.estimatedTimeStr.trim()) ||
+      getOrderDeliveryEstimate(order.id);
+
+    if (fromOrderOrCache) {
+      setDeliveryEstimatedTime(fromOrderOrCache);
+      return;
+    }
+
+    if (
+      isOrderCompleted ||
+      isOrderCancelled ||
+      !storeSettings?.deliveryOriginCep ||
+      !import.meta.env.VITE_GOOGLE_MAPS_KEY ||
+      attemptedEstimateForOrderRef.current === order.id
+    ) {
+      return;
+    }
+
+    const destination = [order.street, order.number, order.neighborhood, order.city, order.state, "Brasil"]
+      .filter(Boolean)
+      .join(", ");
+    if (!destination) return;
+
+    attemptedEstimateForOrderRef.current = order.id;
+    let active = true;
+    void calculateFreight(destination).then((res) => {
+      const est = res && "estimatedTimeStr" in res ? res.estimatedTimeStr : null;
+      if (active && est) {
+        saveOrderDeliveryEstimate(order.id, est);
+        setDeliveryEstimatedTime(est);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [
+    order,
+    isOrderStorePickup,
+    isOrderCompleted,
+    isOrderCancelled,
+    storeSettings?.deliveryOriginCep,
+    calculateFreight,
+  ]);
 
   // A confirmação da operadora pode chegar alguns segundos depois do retorno para cartão online
   const [pollAttempts, setPollAttempts] = useState(0);
@@ -296,6 +359,9 @@ export default function OrderSuccessPage() {
     }
 
     lines.push(`Contato: ${order.customerPhone || "-"}`);
+    if (deliveryEstimatedTime && order.deliveryModality !== "STORE_PICKUP") {
+      lines.push(`Estimativa de entrega: ${deliveryEstimatedTime}`);
+    }
     lines.push(`Número do pedido: ${order.orderNumber}`);
     lines.push(`Acompanhe seu pedido: ${window.location.origin}/pedido/${order.id}`);
     lines.push(`--------`);
@@ -663,13 +729,22 @@ export default function OrderSuccessPage() {
                   <strong className="font-semibold">Retirada na loja</strong>
                 </p>
               ) : (
-                <div className="flex items-start gap-1 pt-1 text-muted-foreground">
-                  <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5 text-foreground" />
-                  <span className="text-foreground text-[11px] leading-relaxed">
-                    {[order.street, order.number, order.neighborhood, order.city, order.state].filter(Boolean).join(", ")}
-                    {order.complement ? ` (${order.complement})` : ""}
-                  </span>
-                </div>
+                <>
+                  <div className="flex items-start gap-1 pt-1 text-muted-foreground">
+                    <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5 text-foreground" />
+                    <span className="text-foreground text-[11px] leading-relaxed">
+                      {[order.street, order.number, order.neighborhood, order.city, order.state].filter(Boolean).join(", ")}
+                      {order.complement ? ` (${order.complement})` : ""}
+                    </span>
+                  </div>
+                  {deliveryEstimatedTime && (
+                    <p className="text-foreground pt-1 flex items-center gap-1.5">
+                      <Clock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                      <span className="text-muted-foreground">Estimativa de entrega: </span>
+                      <strong className="font-semibold">{deliveryEstimatedTime}</strong>
+                    </p>
+                  )}
+                </>
               )}
             </div>
           </div>
