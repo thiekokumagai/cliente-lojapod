@@ -2,6 +2,7 @@ import { Clock, MapPin, CreditCard, BadgeDollarSign, Instagram } from "lucide-re
 import { Link } from "react-router-dom";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
 import { useBusinessStatus, getTodayWeekdayName } from "@/hooks/useBusinessStatus";
+import { getMercadoPagoCheckout } from "@/lib/mercadopago";
 
 const SiteFooter = () => {
   const { data: settings } = useStoreSettings();
@@ -18,8 +19,10 @@ const SiteFooter = () => {
     (onlineGateways.mercadopago?.enabled && onlineGateways.mercadopago?.acceptCreditCard) ||
     (onlineGateways.asaas?.enabled && onlineGateways.asaas?.acceptCreditCard)
   );
+  const mpCheckout = getMercadoPagoCheckout(onlineGateways);
+  const acceptsOnlinePix = mpCheckout.pix;
   const acceptsDeliveryCard = !!(settings?.payOnDeliveryCardDebit || settings?.payOnDeliveryCardCredit);
-  const acceptsPix = settings?.pixEnabled;
+  const acceptsPix = !!(settings?.pixEnabled || acceptsOnlinePix);
   const acceptsCash = settings?.payOnDeliveryCash;
   const acceptsMealVoucher = !!settings?.payOnDeliveryMealVoucher;
   const acceptsFoodVoucher = !!settings?.payOnDeliveryFoodVoucher;
@@ -55,7 +58,9 @@ const SiteFooter = () => {
       {acceptsPix && (
         <div className="flex items-center gap-2 text-[#32BCAD]">
           <BadgeDollarSign className="h-7 w-7" />
-          <span className="text-sm font-medium">Pix</span>
+          <span className="text-sm font-medium">
+            {acceptsOnlinePix ? "Pix (Online)" : "Pix"}
+          </span>
         </div>
       )}
       {acceptsCash && (
