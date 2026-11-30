@@ -65,6 +65,13 @@ import SavedAddressesList from "@/components/checkout/SavedAddressesList";
 import CartItemImage from "@/components/CartItemImage";
 import LoyaltyCardWidget from "@/components/LoyaltyCardWidget";
 import LoyaltyRedeemPromptModal from "@/components/LoyaltyRedeemPromptModal";
+import {
+  clearPersistedLoyaltyRedemption,
+  getPersistedLoyaltyRedemptionPhone,
+  loadPersistedLoyaltyRedemption,
+  normalizeLoyaltyPhone,
+  savePersistedLoyaltyRedemption,
+} from "@/utils/loyalty-redemption-storage";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { trackEvent, trackCustomEvent } from "@/components/FacebookPixel";
 import { generatePixPayload } from "@/utils/pix";
@@ -237,6 +244,7 @@ const CartSidebar = () => {
     isCartOpen,
     isFinishModalOpen,
     setIsFinishModalOpen,
+    isStoreClosedModalOpen,
     setIsCartOpen,
     updateQuantity,
     removeFromCart,
@@ -324,6 +332,47 @@ const CartSidebar = () => {
   const [finalizedOrder, setFinalizedOrder] = useState<FinalizedOrder | null>(null);
   const [redeemedReward, setRedeemedReward] = useState<{ rewardType: string; rewardTitle: string } | null>(null);
   const [loyaltyDiscount, setLoyaltyDiscount] = useState<number>(0);
+
+  // Restaura resgate salvo no F5 (se telefone bater e carrinho tiver itens) e limpa se trocar de telefone ou esvaziar carrinho
+  useEffect(() => {
+    if (totalItems === 0) {
+      if (!isFinishModalOpen) {
+        clearPersistedLoyaltyRedemption();
+        clearPersistedLoyaltyRedemption();
+        setRedeemedReward(null);
+        setLoyaltyDiscount(0);
+      }
+      return;
+    }
+
+    const cleanPhone = normalizeLoyaltyPhone(phone);
+    if (cleanPhone.length < 10) return;
+
+    const persistedPhone = getPersistedLoyaltyRedemptionPhone();
+    if (persistedPhone && persistedPhone !== cleanPhone) {
+      clearPersistedLoyaltyRedemption();
+      clearPersistedLoyaltyRedemption();
+      setRedeemedReward(null);
+      setLoyaltyDiscount(0);
+      return;
+    }
+
+    if (!redeemedReward) {
+      const restored = loadPersistedLoyaltyRedemption(cleanPhone);
+      if (restored) {
+        setRedeemedReward(restored.redeemedReward);
+        setLoyaltyDiscount(restored.loyaltyDiscount);
+      }
+    }
+  }, [phone, totalItems, isFinishModalOpen, redeemedReward]);
+
+  // Persiste seleção de resgate sempre que estiver ativa com telefone válido
+  useEffect(() => {
+    const cleanPhone = normalizeLoyaltyPhone(phone);
+    if (redeemedReward && cleanPhone.length >= 10 && totalItems > 0) {
+      savePersistedLoyaltyRedemption(cleanPhone, redeemedReward, loyaltyDiscount);
+    }
+  }, [phone, redeemedReward, loyaltyDiscount, totalItems]);
   const [referralProgram, setReferralProgram] = useState<StoreReferralProgram | null>(null);
   const [referralCodeInput, setReferralCodeInput] = useState<string>(() => getStoredReferralCode());
   const [appliedReferralCode, setAppliedReferralCode] = useState<string>("");
@@ -1495,6 +1544,7 @@ const CartSidebar = () => {
       const paysWithMercadoPagoCard = paymentMethod === "Cartão de Crédito Online" && mpCheckout.card;
       if (paysWithMercadoPagoPix || paysWithMercadoPagoCard) {
         if (paysWithMercadoPagoPix) rememberOrder({ id: orderId, orderNumber, createdAt });
+        clearPersistedLoyaltyRedemption();
         setRedeemedReward(null);
         setLoyaltyDiscount(0);
         clearCart();
@@ -1567,6 +1617,7 @@ const CartSidebar = () => {
         items: orderItems,
       });
 
+      clearPersistedLoyaltyRedemption();
       setRedeemedReward(null);
       setLoyaltyDiscount(0);
       if (appliedReferralCode) clearReferralCode();
@@ -2045,6 +2096,10 @@ const CartSidebar = () => {
                       setLoyaltyDiscount(discount);
                     }}
                     onRewardRedeemed={(reward) => {
+                      if (!reward) {
+                        clearPersistedLoyaltyRedemption();
+                        setLoyaltyDiscount(0);
+                      }
                       setRedeemedReward(reward);
                     }}
                   />
@@ -2529,6 +2584,10 @@ const CartSidebar = () => {
                       setLoyaltyDiscount(discount);
                     }}
                     onRewardRedeemed={(reward) => {
+                      if (!reward) {
+                        clearPersistedLoyaltyRedemption();
+                        setLoyaltyDiscount(0);
+                      }
                       setRedeemedReward(reward);
                     }}
                   />
@@ -3728,6 +3787,7 @@ const CartSidebar = () => {
         customerPhone={phone}
         isCartOpen={isCartOpen}
         isFinishModalOpen={isFinishModalOpen}
+        isBlockedByOtherModal={isStoreClosedModalOpen}
         selectedReward={redeemedReward}
         onRedeem={(reward) => {
           if (reward.couponCode) {

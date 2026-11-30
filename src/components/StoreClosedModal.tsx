@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useCart } from "@/contexts/CartContext";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
 import { useBusinessStatus } from "@/hooks/useBusinessStatus";
@@ -14,10 +14,9 @@ import { Button } from "@/components/ui/button";
 import { AlertCircle } from "lucide-react";
 
 const StoreClosedModal = () => {
-  const { totalItems } = useCart();
+  const { totalItems, isStoreClosedModalOpen: showModal, setIsStoreClosedModalOpen: setShowModal } = useCart();
   const { data: settings, isLoading } = useStoreSettings();
   const { isOpen, nextOpenDateStr } = useBusinessStatus(settings?.businessHours);
-  const [showModal, setShowModal] = useState(false);
   
   const previousTotalItems = useRef(totalItems);
   const hasShownThisSession = useRef(false);
@@ -35,7 +34,7 @@ const StoreClosedModal = () => {
       hasShownThisSession.current = true;
     }
     previousTotalItems.current = totalItems;
-  }, [totalItems, isOpen, isLoading]);
+  }, [totalItems, isOpen, isLoading, setShowModal]);
 
   return (
     <Dialog open={showModal} onOpenChange={setShowModal}>

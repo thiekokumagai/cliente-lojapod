@@ -60,6 +60,8 @@ interface CartContextType {
   /** Modal "Enviar via WhatsApp" aberto (usado para esconder o botão "Meus pedidos de hoje"). */
   isFinishModalOpen: boolean;
   setIsFinishModalOpen: (open: boolean) => void;
+  isStoreClosedModalOpen: boolean;
+  setIsStoreClosedModalOpen: (open: boolean) => void;
   lastAdded: CartItem | null;
   showAddedModal: boolean;
   setShowAddedModal: (show: boolean) => void;
@@ -111,6 +113,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [items, setItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isFinishModalOpen, setIsFinishModalOpen] = useState(false);
+  const [isStoreClosedModalOpen, setIsStoreClosedModalOpen] = useState(false);
   const [lastAdded, setLastAdded] = useState<CartItem | null>(null);
   const [showAddedModal, setShowAddedModal] = useState(false);
   const [selectedCategory, setSelectedCategoryState] = useState<string | null>(null);
@@ -453,6 +456,8 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         setIsCartOpen,
         isFinishModalOpen,
         setIsFinishModalOpen,
+        isStoreClosedModalOpen,
+        setIsStoreClosedModalOpen,
         lastAdded,
         showAddedModal,
         setShowAddedModal,

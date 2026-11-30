@@ -17,7 +17,7 @@ describe("LoyaltyRedeemPromptModal", () => {
     vi.clearAllMocks();
   });
 
-  it("abre modal mesmo sob React.StrictMode, só grava sessionStorage ao interagir e ativa resgate", async () => {
+  it("abre modal sob React.StrictMode, ativa resgate e não abre quando selectedReward já está preenchido", async () => {
     vi.mocked(storeLoyaltyService.getCard).mockResolvedValue({
       program: {
         isActive: true,
@@ -56,8 +56,6 @@ describe("LoyaltyRedeemPromptModal", () => {
 
     expect(await screen.findByText("Você tem um prêmio disponível!")).toBeInTheDocument();
     expect(screen.getByText("1 Pod Grátis")).toBeInTheDocument();
-    // Não deve gravar sessionStorage antes de o usuário clicar
-    expect(sessionStorage.getItem("loyalty-redeem-prompt-seen:67999998888")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Resgatar neste pedido" }));
 
@@ -68,9 +66,22 @@ describe("LoyaltyRedeemPromptModal", () => {
         discountValue: 0,
       })
     );
-    expect(sessionStorage.getItem("loyalty-redeem-prompt-seen:67999998888")).toBe("1");
+    expect(screen.queryByText("Você tem um prêmio disponível!")).not.toBeInTheDocument();
 
-    // Não deve reabrir na mesma sessão mesmo se selectedReward voltar a null
+    // Fecha e reabre o carrinho com selectedReward já aplicado: não deve reabrir
+    rerender(
+      <React.StrictMode>
+        <QueryClientProvider client={queryClient}>
+          <LoyaltyRedeemPromptModal
+            customerPhone="(67) 99999-8888"
+            isCartOpen={false}
+            isFinishModalOpen={false}
+            selectedReward={{ rewardType: "FREE_PRODUCT", rewardTitle: "1 Pod Grátis" }}
+            onRedeem={onRedeem}
+          />
+        </QueryClientProvider>
+      </React.StrictMode>
+    );
     rerender(
       <React.StrictMode>
         <QueryClientProvider client={queryClient}>
@@ -78,7 +89,7 @@ describe("LoyaltyRedeemPromptModal", () => {
             customerPhone="(67) 99999-8888"
             isCartOpen={true}
             isFinishModalOpen={false}
-            selectedReward={null}
+            selectedReward={{ rewardType: "FREE_PRODUCT", rewardTitle: "1 Pod Grátis" }}
             onRedeem={onRedeem}
           />
         </QueryClientProvider>
@@ -87,7 +98,7 @@ describe("LoyaltyRedeemPromptModal", () => {
     expect(screen.queryByText("Você tem um prêmio disponível!")).not.toBeInTheDocument();
   });
 
-  it("grava sessionStorage ao clicar em Agora não e não reabre na mesma sessão", async () => {
+  it("ao clicar em Agora não mantém fechado enquanto carrinho está aberto, mas reaparece ao fechar e reabrir carrinho com prêmio pendente", async () => {
     vi.mocked(storeLoyaltyService.getCard).mockResolvedValue({
       program: {
         isActive: true,
@@ -110,7 +121,7 @@ describe("LoyaltyRedeemPromptModal", () => {
       defaultOptions: { queries: { retry: false } },
     });
 
-    render(
+    const { rerender } = render(
       <React.StrictMode>
         <QueryClientProvider client={queryClient}>
           <LoyaltyRedeemPromptModal
@@ -125,12 +136,164 @@ describe("LoyaltyRedeemPromptModal", () => {
     );
 
     expect(await screen.findByText("Você tem um prêmio disponível!")).toBeInTheDocument();
-    expect(sessionStorage.getItem("loyalty-redeem-prompt-seen:67988887777")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Agora não" }));
 
     expect(onRedeem).not.toHaveBeenCalled();
-    expect(sessionStorage.getItem("loyalty-redeem-prompt-seen:67988887777")).toBe("1");
     expect(screen.queryByText("Você tem um prêmio disponível!")).not.toBeInTheDocument();
+
+    // Continua fechado enquanto isCartOpen permanece true
+    rerender(
+      <React.StrictMode>
+        <QueryClientProvider client={queryClient}>
+          <LoyaltyRedeemPromptModal
+            customerPhone="(67) 98888-7777"
+            isCartOpen={true}
+            isFinishModalOpen={false}
+            selectedReward={null}
+            onRedeem={onRedeem}
+          />
+        </QueryClientProvider>
+      </React.StrictMode>
+    );
+    expect(screen.queryByText("Você tem um prêmio disponível!")).not.toBeInTheDocument();
+
+    // Fecha o carrinho (isCartOpen = false) e reabre (isCartOpen = true): deve reaparecer
+    rerender(
+      <React.StrictMode>
+        <QueryClientProvider client={queryClient}>
+          <LoyaltyRedeemPromptModal
+            customerPhone="(67) 98888-7777"
+            isCartOpen={false}
+            isFinishModalOpen={false}
+            selectedReward={null}
+            onRedeem={onRedeem}
+          />
+        </QueryClientProvider>
+      </React.StrictMode>
+    );
+    rerender(
+      <React.StrictMode>
+        <QueryClientProvider client={queryClient}>
+          <LoyaltyRedeemPromptModal
+            customerPhone="(67) 98888-7777"
+            isCartOpen={true}
+            isFinishModalOpen={false}
+            selectedReward={null}
+            onRedeem={onRedeem}
+          />
+        </QueryClientProvider>
+      </React.StrictMode>
+    );
+
+    expect(await screen.findByText("Você tem um prêmio disponível!")).toBeInTheDocument();
+  });
+
+  it("mantém pointer-events-auto e permite clique mesmo quando body está com pointer-events: none (Radix Dialog)", async () => {
+    document.body.style.pointerEvents = "none";
+    vi.mocked(storeLoyaltyService.getCard).mockResolvedValue({
+      program: {
+        isActive: true,
+        type: "FREE_PRODUCT",
+        stampsRequired: 10,
+        rewardText: "1 Pod Grátis",
+      } as never,
+      card: {
+        id: "card-pe",
+        status: "COMPLETED",
+        currentStamps: 10,
+        pointsBalance: 0,
+        cashbackBalance: 0,
+        expiresAt: null,
+      } as never,
+    });
+
+    const onRedeem = vi.fn();
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    try {
+      render(
+        <React.StrictMode>
+          <QueryClientProvider client={queryClient}>
+            <LoyaltyRedeemPromptModal
+              customerPhone="(67) 99999-1111"
+              isCartOpen={true}
+              isFinishModalOpen={false}
+              isBlockedByOtherModal={false}
+              selectedReward={null}
+              onRedeem={onRedeem}
+            />
+          </QueryClientProvider>
+        </React.StrictMode>
+      );
+
+      const dialog = await screen.findByRole("dialog");
+      expect(dialog.className).toContain("pointer-events-auto");
+
+      fireEvent.click(screen.getByRole("button", { name: "Resgatar neste pedido" }));
+      expect(onRedeem).toHaveBeenCalledTimes(1);
+    } finally {
+      document.body.style.pointerEvents = "";
+    }
+  });
+
+  it("não abre enquanto modal de Loja Fechada está aberto e abre assim que ele fecha", async () => {
+    vi.mocked(storeLoyaltyService.getCard).mockResolvedValue({
+      program: {
+        isActive: true,
+        type: "FREE_PRODUCT",
+        stampsRequired: 10,
+        rewardText: "1 Pod Grátis",
+      } as never,
+      card: {
+        id: "card-closed",
+        status: "COMPLETED",
+        currentStamps: 10,
+        pointsBalance: 0,
+        cashbackBalance: 0,
+        expiresAt: null,
+      } as never,
+    });
+
+    const onRedeem = vi.fn();
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    const { rerender } = render(
+      <React.StrictMode>
+        <QueryClientProvider client={queryClient}>
+          <LoyaltyRedeemPromptModal
+            customerPhone="(67) 99999-2222"
+            isCartOpen={true}
+            isFinishModalOpen={false}
+            isBlockedByOtherModal={true}
+            selectedReward={null}
+            onRedeem={onRedeem}
+          />
+        </QueryClientProvider>
+      </React.StrictMode>
+    );
+
+    expect(screen.queryByText("Você tem um prêmio disponível!")).not.toBeInTheDocument();
+
+    rerender(
+      <React.StrictMode>
+        <QueryClientProvider client={queryClient}>
+          <LoyaltyRedeemPromptModal
+            customerPhone="(67) 99999-2222"
+            isCartOpen={true}
+            isFinishModalOpen={false}
+            isBlockedByOtherModal={false}
+            selectedReward={null}
+            onRedeem={onRedeem}
+          />
+        </QueryClientProvider>
+      </React.StrictMode>
+    );
+
+    expect(await screen.findByText("Você tem um prêmio disponível!")).toBeInTheDocument();
   });
 });

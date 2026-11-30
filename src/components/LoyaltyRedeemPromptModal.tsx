@@ -16,6 +16,7 @@ interface LoyaltyRedeemPromptModalProps {
   customerPhone?: string;
   isCartOpen: boolean;
   isFinishModalOpen: boolean;
+  isBlockedByOtherModal?: boolean;
   selectedReward: { rewardType: string; rewardTitle: string } | null;
   onRedeem: (reward: LoyaltyPromptReward) => void;
 }
@@ -26,49 +27,34 @@ const formatBRL = (val: number) =>
     currency: "BRL",
   }).format(val);
 
-function getSessionPromptKey(cleanPhone: string): string {
-  return `loyalty-redeem-prompt-seen:${cleanPhone}`;
-}
-
-function wasPromptSeen(cleanPhone: string): boolean {
-  try {
-    return (
-      typeof sessionStorage !== "undefined" &&
-      sessionStorage.getItem(getSessionPromptKey(cleanPhone)) === "1"
-    );
-  } catch {
-    return false;
-  }
-}
-
-function markPromptSeen(cleanPhone: string): void {
-  try {
-    if (typeof sessionStorage !== "undefined") {
-      sessionStorage.setItem(getSessionPromptKey(cleanPhone), "1");
-    }
-  } catch {
-    // ignore storage errors in private mode
-  }
-}
-
 export default function LoyaltyRedeemPromptModal({
   customerPhone,
   isCartOpen,
   isFinishModalOpen,
+  isBlockedByOtherModal = false,
   selectedReward,
   onRedeem,
 }: LoyaltyRedeemPromptModalProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [dismissedForCurrentOpen, setDismissedForCurrentOpen] = useState(false);
 
   const cleanPhone = useMemo(
     () => (customerPhone || "").replace(/\D/g, ""),
     [customerPhone]
   );
 
+  // Ao fechar o carrinho, limpa o estado de dispensa para reexibir na próxima abertura se o prêmio seguir pendente
+  useEffect(() => {
+    if (!isCartOpen) {
+      setDismissedForCurrentOpen(false);
+      setIsOpen(false);
+    }
+  }, [isCartOpen]);
+
   const { data } = useQuery({
     queryKey: ["store-loyalty-card", cleanPhone],
     queryFn: () => storeLoyaltyService.getCard(cleanPhone),
-    enabled: isCartOpen && !isFinishModalOpen && cleanPhone.length >= 10,
+    enabled: isCartOpen && !isFinishModalOpen && !isBlockedByOtherModal && cleanPhone.length >= 10,
     staleTime: 0,
     refetchOnMount: "always",
   });
@@ -153,42 +139,51 @@ export default function LoyaltyRedeemPromptModal({
   }, [data]);
 
   useEffect(() => {
-    if (!isCartOpen || isFinishModalOpen || selectedReward || !availableReward || cleanPhone.length < 10) {
-      setIsOpen(false);
-      return;
-    }
-
-    // Nunca gravar sessionStorage aqui: em React.StrictMode o efeito roda 2x e suprimiria o modal.
-    // sessionStorage só é marcado quando o usuário interage (resgatar / agora não / fechar).
-    if (wasPromptSeen(cleanPhone)) {
+    if (
+      !isCartOpen ||
+      isFinishModalOpen ||
+      isBlockedByOtherModal ||
+      selectedReward ||
+      !availableReward ||
+      cleanPhone.length < 10 ||
+      dismissedForCurrentOpen
+    ) {
       setIsOpen(false);
       return;
     }
 
     setIsOpen(true);
-  }, [isCartOpen, isFinishModalOpen, selectedReward, availableReward, cleanPhone]);
+  }, [
+    isCartOpen,
+    isFinishModalOpen,
+    isBlockedByOtherModal,
+    selectedReward,
+    availableReward,
+    cleanPhone,
+    dismissedForCurrentOpen,
+  ]);
 
-  if (!isOpen || !availableReward || isFinishModalOpen) return null;
+  if (!isOpen || !availableReward || isFinishModalOpen || isBlockedByOtherModal) return null;
 
   const handleClose = () => {
-    if (cleanPhone.length >= 10) markPromptSeen(cleanPhone);
+    setDismissedForCurrentOpen(true);
     setIsOpen(false);
   };
 
   const handleAccept = () => {
-    if (cleanPhone.length >= 10) markPromptSeen(cleanPhone);
+    setDismissedForCurrentOpen(true);
     onRedeem(availableReward);
     setIsOpen(false);
   };
 
   const modalNode = (
     <div
-      className="fixed inset-0 z-[200] flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
+      className="pointer-events-auto fixed inset-0 z-[200] flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="loyalty-redeem-prompt-title"
     >
-      <div className="relative w-full max-w-sm rounded-3xl border border-border bg-card p-6 shadow-2xl">
+      <div className="pointer-events-auto relative w-full max-w-sm rounded-3xl border border-border bg-card p-6 shadow-2xl">
         <button
           type="button"
           onClick={handleClose}
