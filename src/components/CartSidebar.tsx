@@ -64,6 +64,7 @@ import AddressSearch, { type StructuredAddress } from "@/components/checkout/Add
 import SavedAddressesList from "@/components/checkout/SavedAddressesList";
 import CartItemImage from "@/components/CartItemImage";
 import LoyaltyCardWidget from "@/components/LoyaltyCardWidget";
+import LoyaltyRedeemPromptModal from "@/components/LoyaltyRedeemPromptModal";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { trackEvent, trackCustomEvent } from "@/components/FacebookPixel";
 import { generatePixPayload } from "@/utils/pix";
@@ -467,6 +468,11 @@ const CartSidebar = () => {
 
   useEffect(() => {
     if (!isCartOpen) return;
+
+    const storedPhone = localStorage.getItem(SESSION_PHONE_KEY);
+    if (storedPhone && !phone) {
+      setPhone(storedPhone);
+    }
 
     const originalBodyOverflow = document.body.style.overflow;
     const originalHtmlOverflow = document.documentElement.style.overflow;
@@ -3717,6 +3723,25 @@ const CartSidebar = () => {
       {bumpDetailsProduct && (
         <ProductDetailsModal product={bumpDetailsProduct} onClose={() => setBumpDetailsProduct(null)} />
       )}
+
+      <LoyaltyRedeemPromptModal
+        customerPhone={phone}
+        isCartOpen={isCartOpen}
+        isFinishModalOpen={isFinishModalOpen}
+        selectedReward={redeemedReward}
+        onRedeem={(reward) => {
+          if (reward.couponCode) {
+            setCouponCode(reward.couponCode);
+            setSavedCouponCode(reward.couponCode);
+          }
+          setLoyaltyDiscount(reward.discountValue || 0);
+          setRedeemedReward({
+            rewardType: reward.rewardType,
+            rewardTitle: reward.rewardTitle,
+          });
+          toast.success(`Prêmio ativado neste pedido: ${reward.rewardTitle}`);
+        }}
+      />
     </>
   );
 };
