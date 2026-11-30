@@ -26,6 +26,8 @@ import {
   Truck,
   QrCode,
   AlertCircle,
+  Share2,
+  Gift,
 } from "lucide-react";
 import { toast } from "sonner";
 import { getMercadoPagoCheckout } from "@/lib/mercadopago";
@@ -42,6 +44,20 @@ import {
   validateCartStockAllocation,
 } from "@/utils/cart-stock";
 import { formatWhatsAppNumber } from "@/utils/phone";
+import {
+  storeReferralsService,
+  type MyReferralLinkResponse,
+  type StoreReferralProgram,
+} from "@/services/referrals";
+import {
+  buildReferralShareUrl,
+  buildReferralWhatsAppText,
+  clearReferralCode,
+  computeClientReferralDiscount,
+  getStoredReferralCode,
+  normalizeReferralCode,
+  saveReferralCode,
+} from "@/utils/referral";
 
 
 import AddressSearch, { type StructuredAddress } from "@/components/checkout/AddressSearch";
@@ -147,6 +163,9 @@ type FinalizedOrder = {
   estimatedTimeStr?: string | null;
   redeemedReward?: { rewardType: string; rewardTitle: string } | null;
   loyaltyDiscount?: number;
+  referralCodeUsed?: string | null;
+  referralDiscount?: number;
+  referralCreditUsed?: number;
   deliveryModality?: string;
   items: Array<{
     product: {
@@ -304,6 +323,15 @@ const CartSidebar = () => {
   const [finalizedOrder, setFinalizedOrder] = useState<FinalizedOrder | null>(null);
   const [redeemedReward, setRedeemedReward] = useState<{ rewardType: string; rewardTitle: string } | null>(null);
   const [loyaltyDiscount, setLoyaltyDiscount] = useState<number>(0);
+  const [referralProgram, setReferralProgram] = useState<StoreReferralProgram | null>(null);
+  const [referralCodeInput, setReferralCodeInput] = useState<string>(() => getStoredReferralCode());
+  const [appliedReferralCode, setAppliedReferralCode] = useState<string>("");
+  const [referralValidationError, setReferralValidationError] = useState<string>("");
+  const [isValidatingReferral, setIsValidatingReferral] = useState(false);
+  const [myReferralCreditBalance, setMyReferralCreditBalance] = useState<number>(0);
+  const [useReferralCredit, setUseReferralCredit] = useState<boolean>(false);
+  const [finishReferralLink, setFinishReferralLink] = useState<MyReferralLinkResponse | null>(null);
+  const [copiedFinishRefLink, setCopiedFinishRefLink] = useState(false);
   const [deliveryModality, setDeliveryModality] = useState<"DELIVERY" | "STORE_PICKUP">("DELIVERY");
   const [bumpProductModal, setBumpProductModal] = useState<Product | null>(null);
   const [bumpSelectedVariation, setBumpSelectedVariation] = useState<string | null>(null);
@@ -654,8 +682,113 @@ const CartSidebar = () => {
 
   const isFreeShippingApplicable = !deliveryError && (isFreeShippingByCoupon || isFreeShippingBySettings);
 
+  useEffect(() => {
+    let active = true;
+    storeReferralsService.getProgram().then((prog) => {
+      if (active && prog) setReferralProgram(prog);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isCartOpen]);
+
+  const handleApplyReferralCode = useCallback(
+    async (rawCode?: string, silent = false) => {
+      const code = normalizeReferralCode(rawCode ?? referralCodeInput);
+      if (!code) {
+        setAppliedReferralCode("");
+        setReferralValidationError("");
+        return;
+      }
+      setIsValidatingReferral(true);
+      setReferralValidationError("");
+      try {
+        const res = await storeReferralsService.validateCode(code, phone);
+        if (res.valid && res.code) {
+          setAppliedReferralCode(res.code);
+          setReferralCodeInput(res.code);
+          saveReferralCode(res.code);
+          if (!silent) toast.success(`Código de indicação ${res.code} aplicado!`);
+        } else {
+          setAppliedReferralCode("");
+          const msg = res.reason || "Código de indicação inválido.";
+          setReferralValidationError(msg);
+          if (!silent) toast.error(msg);
+        }
+      } catch {
+        setAppliedReferralCode("");
+        if (!silent) toast.error("Erro ao validar código de indicação.");
+      } finally {
+        setIsValidatingReferral(false);
+      }
+    },
+    [referralCodeInput, phone],
+  );
+
+  useEffect(() => {
+    if (!referralProgram?.isActive) return;
+    const stored = getStoredReferralCode();
+    if (stored && !appliedReferralCode) {
+      setReferralCodeInput(stored);
+      handleApplyReferralCode(stored, true);
+    }
+  }, [referralProgram?.isActive]);
+
+  useEffect(() => {
+    const cleanPhone = phone.replace(/\D/g, "");
+    if (!referralProgram?.isActive || cleanPhone.length < 10) {
+      setMyReferralCreditBalance(0);
+      setUseReferralCredit(false);
+      return;
+    }
+    let active = true;
+    storeReferralsService.getMyLink(cleanPhone).then((res) => {
+      if (!active) return;
+      const bal = res?.eligible ? Number(res.creditBalance || 0) : 0;
+      setMyReferralCreditBalance(bal);
+      if (bal <= 0) setUseReferralCredit(false);
+    });
+    if (appliedReferralCode) {
+      handleApplyReferralCode(appliedReferralCode, true);
+    }
+    return () => {
+      active = false;
+    };
+  }, [phone, referralProgram?.isActive]);
+
   const couponDiscountAmount = computedCouponDiscount;
-  const totalAfterCoupon = Math.max(0, effectiveTotalPrice - couponDiscountAmount - (loyaltyDiscount || 0));
+  const referralDiscountAmount = useMemo(() => {
+    if (!referralProgram?.isActive || !appliedReferralCode) return 0;
+    return computeClientReferralDiscount(effectiveTotalPrice, referralProgram);
+  }, [referralProgram, appliedReferralCode, effectiveTotalPrice]);
+
+  const referralCreditAmount = useMemo(() => {
+    if (!useReferralCredit || myReferralCreditBalance <= 0) return 0;
+    const maxUsable = Math.max(
+      0,
+      effectiveTotalPrice -
+        couponDiscountAmount -
+        (loyaltyDiscount || 0) -
+        referralDiscountAmount,
+    );
+    return Math.round(Math.min(myReferralCreditBalance, maxUsable) * 100) / 100;
+  }, [
+    useReferralCredit,
+    myReferralCreditBalance,
+    effectiveTotalPrice,
+    couponDiscountAmount,
+    loyaltyDiscount,
+    referralDiscountAmount,
+  ]);
+
+  const totalAfterCoupon = Math.max(
+    0,
+    effectiveTotalPrice -
+      couponDiscountAmount -
+      (loyaltyDiscount || 0) -
+      referralDiscountAmount -
+      referralCreditAmount,
+  );
   const effectiveDeliveryFee = deliveryModality === "STORE_PICKUP" ? 0 : (isFreeShippingApplicable ? 0 : (deliveryFee || 0));
 
   const getDeliveryFeeDisplay = () => {
@@ -1048,6 +1181,27 @@ const CartSidebar = () => {
   const checkoutNote = finalizedOrder?.orderNote ?? orderNote;
   const checkoutRedeemedReward = finalizedOrder?.redeemedReward ?? redeemedReward;
   const checkoutLoyaltyDiscount = finalizedOrder?.loyaltyDiscount ?? (loyaltyDiscount || 0);
+  const checkoutReferralCode = finalizedOrder?.referralCodeUsed ?? (appliedReferralCode || null);
+  const checkoutReferralDiscount = finalizedOrder?.referralDiscount ?? referralDiscountAmount;
+  const checkoutReferralCredit = finalizedOrder?.referralCreditUsed ?? referralCreditAmount;
+
+  useEffect(() => {
+    if (!isFinishModalOpen || !referralProgram?.isActive || !checkoutPhone) {
+      return;
+    }
+    let active = true;
+    storeReferralsService.getMyLink(checkoutPhone).then((res) => {
+      if (!active) return;
+      if (res?.eligible && res.code) {
+        setFinishReferralLink(res);
+      } else {
+        setFinishReferralLink(null);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [isFinishModalOpen, referralProgram?.isActive, checkoutPhone]);
 
   const checkoutMessage = useMemo(() => {
     const itemsFormatted = checkoutItems.map(item => {
@@ -1135,6 +1289,16 @@ const CartSidebar = () => {
 
     if (checkoutLoyaltyDiscount > 0) {
       lines.push(`Fidelidade: -${formatPrice(checkoutLoyaltyDiscount)}`);
+    }
+
+    if (checkoutReferralDiscount > 0) {
+      lines.push(
+        `Indicação${checkoutReferralCode ? ` (${checkoutReferralCode})` : ""}: -${formatPrice(checkoutReferralDiscount)}`,
+      );
+    }
+
+    if (checkoutReferralCredit > 0) {
+      lines.push(`Saldo Indique e Ganhe: -${formatPrice(checkoutReferralCredit)}`);
     }
 
     if (checkoutSavedCouponCode) {
@@ -1262,6 +1426,12 @@ const CartSidebar = () => {
         couponDiscount: couponData?.type !== 'FREE_SHIPPING' ? Number(computedCouponDiscount.toFixed(2)) : 0,
         couponFreightDiscount: isFreeShippingByCoupon ? (deliveryFee === null ? 0 : Number(deliveryFee.toFixed(2))) : 0,
         receiptDiscount: loyaltyDiscount > 0 ? Number(loyaltyDiscount.toFixed(2)) : 0,
+        referralCode: appliedReferralCode || undefined,
+        useReferralCredit: useReferralCredit && referralCreditAmount > 0 ? true : undefined,
+        referralCreditAmount:
+          useReferralCredit && referralCreditAmount > 0
+            ? Number(referralCreditAmount.toFixed(2))
+            : undefined,
         totalOrder: Number(finalTotal.toFixed(2)),
         totalReceived: Number(finalTotal.toFixed(2)),
         paymentType: ((paymentMethod === 'PIX' && !pixOnTerminal) || paymentMethod === 'Cartão de Crédito Online') ? 'online' : 'entrega',
@@ -1377,6 +1547,9 @@ const CartSidebar = () => {
         total: finalTotal,
         pixDiscount,
         loyaltyDiscount,
+        referralCodeUsed: appliedReferralCode || null,
+        referralDiscount: referralDiscountAmount,
+        referralCreditUsed: referralCreditAmount,
         creditMode,
         creditInstallments: effectiveCreditInstallments,
         creditInterest: selectedInstallment.interest,
@@ -1390,6 +1563,10 @@ const CartSidebar = () => {
 
       setRedeemedReward(null);
       setLoyaltyDiscount(0);
+      if (appliedReferralCode) clearReferralCode();
+      setAppliedReferralCode("");
+      setReferralCodeInput("");
+      setUseReferralCredit(false);
       clearCart();
       setHasCopiedPix(paymentMethod !== "PIX" || pixOnTerminal);
       setIsCartOpen(false);
@@ -2166,6 +2343,96 @@ const CartSidebar = () => {
                       <span className="text-sm font-semibold text-primary">{savedCouponCode ? "Editar" : "Adicionar"}</span>
                     </button>
 
+                    {referralProgram?.isActive && (
+                      <div className="mb-4 rounded-2xl border border-border bg-background p-3.5 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="flex h-9 w-9 min-h-9 min-w-9 shrink-0 self-center items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600">
+                              <Share2 className="h-4 w-4" />
+                            </span>
+                            <div>
+                              <p className="text-sm font-medium text-foreground">Código de indicação</p>
+                              <p className="text-[11px] text-muted-foreground">
+                                {appliedReferralCode
+                                  ? `Código ${appliedReferralCode} ativo na 1ª compra`
+                                  : "Ganhe desconto na sua 1ª compra"}
+                              </p>
+                            </div>
+                          </div>
+                          {appliedReferralCode && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setAppliedReferralCode("");
+                                setReferralCodeInput("");
+                                setReferralValidationError("");
+                                clearReferralCode();
+                              }}
+                              className="text-xs font-semibold text-destructive hover:underline"
+                            >
+                              Remover
+                            </button>
+                          )}
+                        </div>
+
+                        {!appliedReferralCode && (
+                          <div className="flex gap-2">
+                            <input
+                              type="text"
+                              value={referralCodeInput}
+                              onChange={(e) =>
+                                setReferralCodeInput(e.target.value.toUpperCase())
+                              }
+                              placeholder="Digite o código do amigo"
+                              className="h-9 flex-1 rounded-xl border border-border bg-secondary/40 px-3 text-sm uppercase text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                            />
+                            <button
+                              type="button"
+                              disabled={isValidatingReferral || !referralCodeInput.trim()}
+                              onClick={() => handleApplyReferralCode()}
+                              className="h-9 rounded-xl bg-primary px-3.5 text-xs font-semibold text-primary-foreground disabled:opacity-50"
+                            >
+                              {isValidatingReferral ? "..." : "Aplicar"}
+                            </button>
+                          </div>
+                        )}
+
+                        {referralValidationError && (
+                          <p className="text-xs text-destructive">{referralValidationError}</p>
+                        )}
+
+                        {appliedReferralCode &&
+                          referralProgram.minOrderValue > 0 &&
+                          effectiveTotalPrice < referralProgram.minOrderValue && (
+                            <p className="text-xs text-amber-600">
+                              Pedido mínimo de {formatPrice(referralProgram.minOrderValue)} para aplicar o desconto de indicação.
+                            </p>
+                          )}
+
+                        {myReferralCreditBalance > 0 && (
+                          <label className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 cursor-pointer">
+                            <div className="flex items-center gap-2">
+                              <Gift className="h-4 w-4 text-emerald-600 shrink-0" />
+                              <div>
+                                <p className="text-xs font-semibold text-emerald-900">
+                                  Usar saldo Indique e Ganhe
+                                </p>
+                                <p className="text-[11px] text-emerald-700">
+                                  Disponível: {formatPrice(myReferralCreditBalance)}
+                                </p>
+                              </div>
+                            </div>
+                            <input
+                              type="checkbox"
+                              checked={useReferralCredit}
+                              onChange={(e) => setUseReferralCredit(e.target.checked)}
+                              className="h-4 w-4 accent-emerald-600"
+                            />
+                          </label>
+                        )}
+                      </div>
+                    )}
+
                     <div className="space-y-3">
                       {paymentOptions.length === 0 && (
                         <div className="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground">
@@ -2275,6 +2542,18 @@ const CartSidebar = () => {
                         <div className="flex justify-between text-emerald-600 font-bold">
                           <span>Fidelidade</span>
                           <span className="font-medium">-{formatPrice(loyaltyDiscount)}</span>
+                        </div>
+                      )}
+                      {referralDiscountAmount > 0 && (
+                        <div className="flex justify-between text-emerald-600 font-bold">
+                          <span>Indicação ({appliedReferralCode})</span>
+                          <span className="font-medium">-{formatPrice(referralDiscountAmount)}</span>
+                        </div>
+                      )}
+                      {referralCreditAmount > 0 && (
+                        <div className="flex justify-between text-emerald-600 font-bold">
+                          <span>Saldo Indique e Ganhe</span>
+                          <span className="font-medium">-{formatPrice(referralCreditAmount)}</span>
                         </div>
                       )}
                       <div className="flex justify-between">
@@ -2447,6 +2726,96 @@ const CartSidebar = () => {
                     </div>
                   </div>
 
+                  {referralProgram?.isActive && (
+                    <div className="rounded-3xl bg-card p-4 shadow-sm space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex h-9 w-9 min-h-9 min-w-9 shrink-0 self-center items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600">
+                            <Share2 className="h-4 w-4" />
+                          </span>
+                          <div>
+                            <p className="text-sm font-semibold text-foreground">Indique e Ganhe</p>
+                            <p className="text-[11px] text-muted-foreground">
+                              {appliedReferralCode
+                                ? `Código ${appliedReferralCode} ativo na 1ª compra`
+                                : "Informe um código de indicação para ganhar desconto"}
+                            </p>
+                          </div>
+                        </div>
+                        {appliedReferralCode && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAppliedReferralCode("");
+                              setReferralCodeInput("");
+                              setReferralValidationError("");
+                              clearReferralCode();
+                            }}
+                            className="text-xs font-semibold text-destructive hover:underline shrink-0"
+                          >
+                            Remover
+                          </button>
+                        )}
+                      </div>
+
+                      {!appliedReferralCode && (
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            value={referralCodeInput}
+                            onChange={(e) =>
+                              setReferralCodeInput(e.target.value.toUpperCase())
+                            }
+                            placeholder="Digite o código do amigo"
+                            className="h-9 flex-1 rounded-xl border border-border bg-secondary/40 px-3 text-sm uppercase text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                          />
+                          <button
+                            type="button"
+                            disabled={isValidatingReferral || !referralCodeInput.trim()}
+                            onClick={() => handleApplyReferralCode()}
+                            className="h-9 rounded-xl bg-primary px-3.5 text-xs font-semibold text-primary-foreground disabled:opacity-50"
+                          >
+                            {isValidatingReferral ? "..." : "Aplicar"}
+                          </button>
+                        </div>
+                      )}
+
+                      {referralValidationError && (
+                        <p className="text-xs text-destructive">{referralValidationError}</p>
+                      )}
+
+                      {appliedReferralCode &&
+                        referralProgram.minOrderValue > 0 &&
+                        effectiveTotalPrice < referralProgram.minOrderValue && (
+                          <p className="text-xs text-amber-600">
+                            Pedido mínimo de {formatPrice(referralProgram.minOrderValue)} para aplicar o desconto de indicação.
+                          </p>
+                        )}
+
+                      {myReferralCreditBalance > 0 && (
+                        <label className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 cursor-pointer">
+                          <div className="flex items-center gap-2">
+                            <Gift className="h-4 w-4 text-emerald-600 shrink-0" />
+                            <div>
+                              <p className="text-xs font-semibold text-emerald-900">
+                                Usar saldo Indique e Ganhe
+                              </p>
+                              <p className="text-[11px] text-emerald-700">
+                                Disponível: {formatPrice(myReferralCreditBalance)}
+                              </p>
+                            </div>
+                          </div>
+                          <input
+                            type="checkbox"
+                            checked={useReferralCredit}
+                            onChange={(e) => setUseReferralCredit(e.target.checked)}
+                            className="h-4 w-4 accent-emerald-600"
+                          />
+                        </label>
+                      )}
+                    </div>
+                  )}
+
                   <div className="rounded-3xl bg-card p-4 text-sm shadow-sm">
                     <h3 className="mb-3 text-sm font-semibold text-foreground">Pagamento e total</h3>
                     <div className="space-y-2">
@@ -2480,6 +2849,18 @@ const CartSidebar = () => {
                         <div className="flex justify-between text-emerald-600 font-bold">
                           <span>Fidelidade</span>
                           <span className="font-medium">-{formatPrice(loyaltyDiscount)}</span>
+                        </div>
+                      )}
+                      {referralDiscountAmount > 0 && (
+                        <div className="flex justify-between text-emerald-600 font-bold">
+                          <span>Indicação ({appliedReferralCode})</span>
+                          <span className="font-medium">-{formatPrice(referralDiscountAmount)}</span>
+                        </div>
+                      )}
+                      {referralCreditAmount > 0 && (
+                        <div className="flex justify-between text-emerald-600 font-bold">
+                          <span>Saldo Indique e Ganhe</span>
+                          <span className="font-medium">-{formatPrice(referralCreditAmount)}</span>
                         </div>
                       )}
                       <div className="flex justify-between">
@@ -2888,6 +3269,22 @@ const CartSidebar = () => {
                     </div>
                   )}
 
+                  {checkoutReferralDiscount > 0 && (
+                    <div className="mt-1 flex items-center justify-between gap-4 text-emerald-600">
+                      <span>
+                        Indicação{checkoutReferralCode ? ` (${checkoutReferralCode})` : ""}
+                      </span>
+                      <span className="font-semibold">-{formatPrice(checkoutReferralDiscount)}</span>
+                    </div>
+                  )}
+
+                  {checkoutReferralCredit > 0 && (
+                    <div className="mt-1 flex items-center justify-between gap-4 text-emerald-600">
+                      <span>Saldo Indique e Ganhe</span>
+                      <span className="font-semibold">-{formatPrice(checkoutReferralCredit)}</span>
+                    </div>
+                  )}
+
                   <div className="mt-1 flex items-center justify-between gap-4 text-[16px] font-bold">
                     <span>Total pedido</span>
                     <span>{formatPrice(checkoutTotal)}</span>
@@ -2945,6 +3342,68 @@ const CartSidebar = () => {
                     </div>
                   )}
                 </div>
+
+                {referralProgram?.isActive && finishReferralLink?.eligible && finishReferralLink.code && (
+                  <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-left space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-9 w-9 min-h-9 min-w-9 shrink-0 self-center items-center justify-center rounded-full bg-emerald-600 text-white">
+                          <Share2 className="h-4 w-4" />
+                        </span>
+                        <div>
+                          <p className="text-sm font-bold text-emerald-950">Indique e Ganhe!</p>
+                          <p className="text-xs text-emerald-800">
+                            Ganhe {formatPrice(Number(referralProgram.referrerRewardValue || 0))} de crédito por cada amigo indicado.
+                          </p>
+                        </div>
+                      </div>
+                      <span className="rounded-lg bg-white px-2.5 py-1 font-mono text-xs font-bold text-emerald-800 border border-emerald-200 shrink-0">
+                        {finishReferralLink.code}
+                      </span>
+                    </div>
+                    {Number(finishReferralLink.creditBalance || 0) > 0 && (
+                      <p className="text-xs font-semibold text-emerald-800">
+                        Seu saldo atual: {formatPrice(Number(finishReferralLink.creditBalance || 0))}
+                      </p>
+                    )}
+                    <div className="grid grid-cols-2 gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const shareUrl = buildReferralShareUrl(finishReferralLink.code!);
+                          navigator.clipboard?.writeText(shareUrl).catch(() => {});
+                          setCopiedFinishRefLink(true);
+                          setTimeout(() => setCopiedFinishRefLink(false), 2500);
+                        }}
+                        className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-300 bg-white py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-50"
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                        {copiedFinishRefLink ? "Link copiado!" : "Copiar link"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const shareUrl = buildReferralShareUrl(finishReferralLink.code!);
+                          const msg = buildReferralWhatsAppText({
+                            code: finishReferralLink.code!,
+                            shareUrl,
+                            storeName: storeSettings?.storeName,
+                            program: referralProgram,
+                          });
+                          window.open(
+                            `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`,
+                            "_blank",
+                            "noopener,noreferrer",
+                          );
+                        }}
+                        className="flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" />
+                        Compartilhar
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 <p className="mx-auto mt-8 max-w-[290px] text-center text-[15px] leading-[1.35] text-[#7a7a7a]">
                   Clique no botão abaixo para encaminhar o pedido para o WhatsApp do vendedor.

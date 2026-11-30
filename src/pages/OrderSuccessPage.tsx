@@ -5,6 +5,8 @@ import {
   Clock,
   MapPin,
   MessageCircle,
+  Share2,
+  Copy,
   ArrowLeft,
   Loader2,
   CreditCard,
@@ -15,6 +17,15 @@ import {
   XCircle,
 } from "lucide-react";
 import { ordersService } from "@/services/orders";
+import {
+  storeReferralsService,
+  type MyReferralLinkResponse,
+  type StoreReferralProgram,
+} from "@/services/referrals";
+import {
+  buildReferralShareUrl,
+  buildReferralWhatsAppText,
+} from "@/utils/referral";
 import { subscribeToOrderStatus } from "@/services/order-socket";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
 import { useStoreFavicon } from "@/hooks/useStoreFavicon";
@@ -57,6 +68,9 @@ export default function OrderSuccessPage() {
   useStoreFavicon(storeSettings?.faviconUrl);
 
   const [order, setOrder] = useState<any>(null);
+  const [referralProgram, setReferralProgram] = useState<StoreReferralProgram | null>(null);
+  const [myReferral, setMyReferral] = useState<MyReferralLinkResponse | null>(null);
+  const [copiedRefLink, setCopiedRefLink] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [deliveryEstimatedTime, setDeliveryEstimatedTime] = useState<string | null>(null);
@@ -329,6 +343,16 @@ export default function OrderSuccessPage() {
       lines.push(`Fidelidade: -${formatPrice(Number(order.receiptDiscount))}`);
     }
 
+    if (Number(order.referralDiscount) > 0) {
+      lines.push(
+        `Indicação${order.referralCodeUsed ? ` (${order.referralCodeUsed})` : ""}: -${formatPrice(Number(order.referralDiscount))}`,
+      );
+    }
+
+    if (Number(order.referralCreditUsed) > 0) {
+      lines.push(`Saldo Indique e Ganhe: -${formatPrice(Number(order.referralCreditUsed))}`);
+    }
+
     if (Number(order.paymentDiscount) > 0) {
       lines.push(`Desconto: ${formatPrice(Number(order.paymentDiscount))}`);
     }
@@ -370,7 +394,25 @@ export default function OrderSuccessPage() {
     return lines.join("\n");
   };
 
-  if (loading) {
+  useEffect(() => {
+    if (!order?.customerPhone || order?.status === "CANCELLED") return;
+    let active = true;
+    Promise.all([
+      storeReferralsService.getProgram(),
+      storeReferralsService.getMyLink(order.customerPhone),
+    ]).then(([prog, link]) => {
+      if (!active) return;
+      if (prog?.isActive) {
+        setReferralProgram(prog);
+        if (link?.eligible && link.code) setMyReferral(link);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [order?.customerPhone, order?.status]);
+
+    if (loading) {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center p-4">
         <Loader2 className="h-10 w-10 animate-spin text-primary" />
@@ -779,6 +821,20 @@ export default function OrderSuccessPage() {
                 <span>Taxa de Entrega</span>
                 <span>{Number(order.freight) > 0 ? formatPrice(Number(order.freight)) : "Grátis"}</span>
               </div>
+              {Number(order.referralDiscount) > 0 && (
+                <div className="flex justify-between text-emerald-600 font-medium">
+                  <span>
+                    Indicação{order.referralCodeUsed ? ` (${order.referralCodeUsed})` : ""}
+                  </span>
+                  <span>-{formatPrice(Number(order.referralDiscount))}</span>
+                </div>
+              )}
+              {Number(order.referralCreditUsed) > 0 && (
+                <div className="flex justify-between text-emerald-600 font-medium">
+                  <span>Saldo Indique e Ganhe</span>
+                  <span>-{formatPrice(Number(order.referralCreditUsed))}</span>
+                </div>
+              )}
               <div className="flex justify-between text-sm font-bold text-foreground pt-1.5 border-t border-border/40">
                 <span>Total Pedido</span>
                 <span className="text-primary text-base">{formatPrice(Number(order.totalOrder || 0))}</span>
@@ -795,6 +851,68 @@ export default function OrderSuccessPage() {
               <MessageCircle className="h-4 w-4" />
               Enviar comprovante no WhatsApp
             </button>
+
+            {referralProgram?.isActive && myReferral?.eligible && myReferral.code && (
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-left space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-9 w-9 min-h-9 min-w-9 shrink-0 self-center items-center justify-center rounded-full bg-emerald-600 text-white">
+                      <Share2 className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <p className="text-sm font-bold text-emerald-950">Indique e Ganhe!</p>
+                      <p className="text-xs text-emerald-800">
+                        Ganhe {formatPrice(Number(referralProgram.referrerRewardValue || 0))} de crédito por cada amigo indicado.
+                      </p>
+                    </div>
+                  </div>
+                  <span className="rounded-lg bg-white px-2.5 py-1 font-mono text-xs font-bold text-emerald-800 border border-emerald-200">
+                    {myReferral.code}
+                  </span>
+                </div>
+                {Number(myReferral.creditBalance || 0) > 0 && (
+                  <p className="text-xs font-semibold text-emerald-800">
+                    Seu saldo atual: {formatPrice(Number(myReferral.creditBalance || 0))}
+                  </p>
+                )}
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const shareUrl = buildReferralShareUrl(myReferral.code!);
+                      navigator.clipboard?.writeText(shareUrl).catch(() => {});
+                      setCopiedRefLink(true);
+                      setTimeout(() => setCopiedRefLink(false), 2500);
+                    }}
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-300 bg-white py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-50"
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                    {copiedRefLink ? "Link copiado!" : "Copiar link"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const shareUrl = buildReferralShareUrl(myReferral.code!);
+                      const msg = buildReferralWhatsAppText({
+                        code: myReferral.code!,
+                        shareUrl,
+                        storeName: storeSettings?.storeName,
+                        program: referralProgram,
+                      });
+                      window.open(
+                        `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`,
+                        "_blank",
+                        "noopener,noreferrer",
+                      );
+                    }}
+                    className="flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    Compartilhar
+                  </button>
+                </div>
+              </div>
+            )}
 
             <button
               type="button"

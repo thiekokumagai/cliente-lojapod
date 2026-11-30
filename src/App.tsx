@@ -16,6 +16,7 @@ import MercadoPagoPaymentPage from "./pages/MercadoPagoPaymentPage.tsx";
 
 import FacebookPixel from "@/components/FacebookPixel";
 import { initAnalytics } from "@/services/analytics";
+import { captureReferralCodeFromUrl } from "@/utils/referral";
 import { useEffect } from "react";
 import { useCategories } from "@/hooks/useProducts";
 import { Loader2 } from "lucide-react";
@@ -74,6 +75,7 @@ const queryClient = new QueryClient();
 
 const App = () => {
   useEffect(() => {
+    captureReferralCodeFromUrl(window.location.search);
     const cleanup = initAnalytics();
     if (typeof navigator !== "undefined" && navigator.storage && navigator.storage.persist) {
       navigator.storage.persist().catch(() => {});
