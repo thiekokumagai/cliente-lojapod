@@ -10,6 +10,15 @@ import { useCart } from "@/contexts/CartContext";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
 import { StockNotificationModal } from "@/components/StockNotificationModal";
 import ProductVariationModal from "@/components/ProductVariationModal";
+import ComboItemsSelector from "@/components/product/ComboItemsSelector";
+import {
+  buildComboSelections,
+  getComboSelectionSlots,
+  getSlotVariation,
+  isComboChoiceComplete,
+  toggleComboOption,
+  type ComboChoice,
+} from "@/utils/combo-selection";
 import { useComboVariationFlow } from "@/hooks/useComboVariationFlow";
 import seloMaisVendido from "@/assets/seloMaisVendido.png";
 import {
@@ -187,50 +196,30 @@ const ProductDetailsModal = ({
     return product.stock !== undefined && product.stock <= 0;
   }, [allGroups, product.stock]);
 
-  const [comboSelections, setComboSelections] = useState<Record<string, string>>(() => {
-    if (!product.isCombo || !product.comboItems) return {};
+  // Combo: itens sem variação fixa cujo produto tem variação pedem escolha (uma por grupo)
+  const comboSlots = useMemo(() => getComboSelectionSlots(product), [product]);
+  const [comboChoice, setComboChoice] = useState<ComboChoice>(() => {
     const existingComboInCart = items.find(
-      (item) => item.product.id === product.id || item.product.comboId === product.id
+      (item) => item.product.id === product.id || item.product.comboId === product.id,
     );
-    if (!existingComboInCart || !existingComboInCart.comboSelections) return {};
-    const initialSelections: Record<string, string> = {};
-    product.comboItems.forEach((ci, idx) => {
-      const compKey = `${ci.productId}-${idx}`;
-      const found = existingComboInCart.comboSelections?.find((cs) => cs.productId === ci.productId);
-      if (found?.variation) {
-        initialSelections[compKey] = found.variation;
-      }
+    if (!existingComboInCart?.comboSelections) return {};
+    const initial: ComboChoice = {};
+    comboSlots.forEach((slot) => {
+      const found = existingComboInCart.comboSelections?.find((cs) => cs.productId === slot.item.productId);
+      const parts = found?.variation?.split(" / ").map((part) => part.trim()) ?? [];
+      if (parts.length !== slot.groups.length) return;
+      initial[slot.key] = Object.fromEntries(slot.groups.map((g, i) => [g.name, parts[i]]));
     });
-    return initialSelections;
+    return initial;
   });
 
-  const comboNeedsSelections = useMemo(() => {
-    if (!product.isCombo || !product.comboItems) return [];
-    return product.comboItems.map((ci, idx) => {
-      const compKey = `${ci.productId}-${idx}`;
-      const cp = ci.componentProduct;
-      const groups = cp?.variationGroups && cp.variationGroups.length > 0
-        ? cp.variationGroups
-        : cp?.variationGroup
-          ? [cp.variationGroup]
-          : [];
-      return {
-        ci,
-        idx,
-        compKey,
-        needsSelection: !ci.variation && groups.length > 0,
-        groups,
-      };
-    });
-  }, [product]);
-
-  const allComboComponentsSelected = useMemo(() => {
-    if (!product.isCombo) return true;
-    return comboNeedsSelections.every((item) => {
-      if (!item.needsSelection) return true;
-      return !!comboSelections[item.compKey];
-    });
-  }, [product.isCombo, comboNeedsSelections, comboSelections]);
+  const allComboComponentsSelected = !product.isCombo || isComboChoiceComplete(comboSlots, comboChoice);
+  const formattedComboSelections = useMemo(
+    () => buildComboSelections(comboSlots, comboChoice),
+    [comboSlots, comboChoice],
+  );
+  // Escolhas que identificam a linha do combo no carrinho (undefined para produto avulso)
+  const comboLineSelections = product.isCombo ? formattedComboSelections : undefined;
 
   const canAddToCart = product.isCombo
     ? allComboComponentsSelected && (product.stock === undefined || product.stock > 0)
@@ -325,10 +314,9 @@ const ProductDetailsModal = ({
       const comboCartItem = items.find((item) => {
         if (item.product.id !== product.id && item.product.comboId !== product.id) return false;
         if (normalizeCartObservation(item.observation) !== normalizedItemObservation) return false;
-        return comboNeedsSelections.every((cns) => {
-          if (!cns.needsSelection) return true;
-          const chosenVar = comboSelections[cns.compKey];
-          const itemSel = item.comboSelections?.find((cs) => cs.productId === cns.ci.productId);
+        return comboSlots.every((slot) => {
+          const chosenVar = getSlotVariation(slot, comboChoice);
+          const itemSel = item.comboSelections?.find((cs) => cs.productId === slot.item.productId);
           return areVariationsEqual(itemSel?.variation, chosenVar);
         });
       });
@@ -356,8 +344,8 @@ const ProductDetailsModal = ({
     combinedVariation,
     allGroups.length,
     allComboComponentsSelected,
-    comboNeedsSelections,
-    comboSelections,
+    comboSlots,
+    comboChoice,
     normalizedItemObservation,
   ]);
 
@@ -431,18 +419,9 @@ const ProductDetailsModal = ({
     });
   };
 
-  const handleSelectComboOption = (componentKey: string, variationLabel: string) => {
+  const handleSelectComboOption = (slotKey: string, groupName: string, optionLabel: string) => {
     if (quantityInCart > 0) return;
-
-    setComboSelections((prev) => {
-      const next = { ...prev };
-      if (next[componentKey] === variationLabel) {
-        delete next[componentKey];
-      } else {
-        next[componentKey] = variationLabel;
-      }
-      return next;
-    });
+    setComboChoice((prev) => toggleComboOption(prev, slotKey, groupName, optionLabel));
   };
 
   // Ofertas "Peça também" marcadas para a tela do produto (grupo opcional, ex.: "Leve junto uma Bebida").
@@ -516,22 +495,14 @@ const ProductDetailsModal = ({
 
     if (product.isCombo) {
       if (!canAddToCart || isUnavailable) return;
-      const formattedSelections = comboNeedsSelections
-        .filter((item) => item.needsSelection)
-        .map((item) => ({
-          productId: item.ci.productId,
-          productName: item.ci.productName,
-          variation: comboSelections[item.compKey],
-        }));
-
       const comboObs = isFoodStore && itemObservation.trim() ? itemObservation.trim().slice(0, 300) : undefined;
       addToCart({
         product,
-        comboSelections: formattedSelections,
+        comboSelections: formattedComboSelections,
         observation: comboObs,
       });
       if (displayQuantity > 1) {
-        updateQuantity(product.id, displayQuantity, undefined, undefined, undefined, comboObs);
+        updateQuantity(product.id, displayQuantity, undefined, undefined, undefined, comboObs, formattedComboSelections);
       }
       addBumpsToCart();
       startAutoClose();
@@ -564,22 +535,22 @@ const ProductDetailsModal = ({
     }
 
     if (nextQuantity <= 0) {
-      removeFromCart(product.id, variation, undefined, undefined, normalizedItemObservation);
+      removeFromCart(product.id, variation, undefined, undefined, normalizedItemObservation, comboLineSelections);
       setIsLocked(false);
       setDisplayQuantity(1);
       return;
     }
 
     setDisplayQuantity(nextQuantity);
-    updateQuantity(product.id, nextQuantity, variation, undefined, undefined, normalizedItemObservation);
+    updateQuantity(product.id, nextQuantity, variation, undefined, undefined, normalizedItemObservation, comboLineSelections);
   };
 
   const isAtLimit = useMemo(() => {
     if (product.isCombo) {
       const comboComponents = product.comboItems || [];
       return comboComponents.some((ci) => {
-        const chosen = comboNeedsSelections.find((cns) => cns.ci.productId === ci.productId);
-        const compVar = ci.variation || (chosen ? comboSelections[chosen.compKey] : undefined);
+        const chosen = formattedComboSelections.find((cs) => cs.productId === ci.productId);
+        const compVar = ci.variation || chosen?.variation;
         const compStock = ci.componentProduct
           ? getProductAvailableStock(ci.componentProduct, compVar)
           : null;
@@ -592,7 +563,7 @@ const ProductDetailsModal = ({
 
     if (effectiveRemainingStock !== null && effectiveRemainingStock !== undefined && displayQuantity >= effectiveRemainingStock) return true;
     return false;
-  }, [product.isCombo, product.comboItems, comboNeedsSelections, comboSelections, items, effectiveRemainingStock, displayQuantity]);
+  }, [product.isCombo, product.comboItems, formattedComboSelections, items, effectiveRemainingStock, displayQuantity]);
 
   const handleIncrease = () => {
     if (isAtLimit) return;
@@ -602,7 +573,7 @@ const ProductDetailsModal = ({
     setDisplayQuantity(nextQuantity);
 
     if (quantityInCart > 0) {
-      updateQuantity(product.id, nextQuantity, variation, undefined, undefined, normalizedItemObservation);
+      updateQuantity(product.id, nextQuantity, variation, undefined, undefined, normalizedItemObservation, comboLineSelections);
     }
   };
 
@@ -734,91 +705,13 @@ const ProductDetailsModal = ({
             )}
             <h3 className="text-xl font-bold text-foreground">{product.name}</h3>
 
-            {/* Lista de itens inclusos se for combo com seleção de variação */}
-            {product.isCombo && product.comboItems && product.comboItems.length > 0 && (
-              <div className="mt-4 rounded-xl border border-indigo-100 bg-indigo-50/50 p-3.5 space-y-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-indigo-900 block">
-                  Produtos inclusos neste combo:
-                </span>
-                <div className="space-y-2">
-                  {product.comboItems.map((ci, idx) => {
-                    const compKey = `${ci.productId}-${idx}`;
-                    const cp = ci.componentProduct;
-                    const cpGroups = cp?.variationGroups && cp.variationGroups.length > 0
-                      ? cp.variationGroups
-                      : cp?.variationGroup
-                        ? [cp.variationGroup]
-                        : [];
-                    const needsSelection = !ci.variation && cpGroups.length > 0;
-                    const chosenVariation = comboSelections[compKey];
-
-                    return (
-                      <div key={idx} className="flex flex-col text-xs text-slate-700 bg-white p-2.5 rounded-lg border border-slate-100 shadow-xs">
-                        <div className="flex items-center justify-between">
-                          <span className="font-semibold text-slate-800">
-                            {ci.quantity}x {ci.productName}
-                            {ci.variation ? ` (${ci.variation})` : chosenVariation ? ` (${chosenVariation})` : ""}
-                          </span>
-                          <span className="text-slate-400 font-medium">
-                            R$ {ci.productPrice.toFixed(2).replace(".", ",")} un.
-                          </span>
-                        </div>
-
-                        {needsSelection && (
-                          <div className="mt-2.5 pt-2 border-t border-slate-100 space-y-2.5">
-                            {cpGroups.map((group) => (
-                              <div key={group.name} className="space-y-1.5">
-                                <div className="bg-slate-50 px-2 py-1.5 rounded-md">
-                                  <p className="text-xs font-bold text-slate-900">{ci.productName} - {group.name}</p>
-                                  <p className="text-[11px] text-muted-foreground">Escolha 1 opção</p>
-                                </div>
-
-                                <div className="space-y-0 divide-y divide-border/40">
-                                  {group.options.map((option) => {
-                                    const isSelected = chosenVariation === option.label;
-                                    const isAvailable = cp
-                                      ? isOptionAvailableGivenSelections(
-                                          cp,
-                                          group.name,
-                                          option.label,
-                                          { [group.name]: option.label }
-                                        )
-                                      : option.available;
-
-                                    return (
-                                      <button
-                                        key={option.label}
-                                        type="button"
-                                        onClick={() => isAvailable && quantityInCart === 0 && handleSelectComboOption(compKey, option.label)}
-                                        disabled={!isAvailable || quantityInCart > 0}
-                                        className={`flex w-full items-center justify-between py-2.5 text-left transition-colors ${
-                                          isAvailable && quantityInCart === 0 ? "hover:bg-muted/40 cursor-pointer" : "cursor-not-allowed opacity-50"
-                                        } ${quantityInCart > 0 && !isSelected ? "opacity-50" : ""}`}
-                                      >
-                                        <div>
-                                          <p className={`text-sm font-medium px-2 ${!isAvailable ? "line-through text-muted-foreground" : "text-foreground"}`}>
-                                            {option.label}
-                                          </p>
-                                        </div>
-                                        <div className="mr-2 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-primary">
-                                          {isSelected ? (
-                                            <div className="h-2.5 w-2.5 rounded-full bg-primary" />
-                                          ) : null}
-                                        </div>
-                                      </button>
-                                    );
-                                  })}
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+            <ComboItemsSelector
+              product={product}
+              slots={comboSlots}
+              choice={comboChoice}
+              onSelect={handleSelectComboOption}
+              disabled={quantityInCart > 0}
+            />
 
             {product.description && (
               <div

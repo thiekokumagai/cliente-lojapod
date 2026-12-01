@@ -4,6 +4,7 @@ import { trackEvent } from "@/components/FacebookPixel";
 import { syncCartAnalytics } from "@/services/analytics";
 import { getReservedStockInCart, getProductAvailableStock } from "@/utils/cart-stock";
 import { isSameCartLine, normalizeCartObservation, reconcileOrderBumpItems } from "@/utils/cart-lines";
+import { getComboKey } from "@/utils/combo-selection";
 import type { OrderBumpTriggerRule } from "@/data/products";
 
 export interface CartItem {
@@ -43,6 +44,7 @@ interface CartContextType {
     orderBumpId?: string | null,
     customizationLineId?: string | null,
     observation?: string | null,
+    comboSelections?: ComboComponentSelection[],
   ) => void;
   updateQuantity: (
     productId: string,
@@ -51,6 +53,7 @@ interface CartContextType {
     orderBumpId?: string | null,
     customizationLineId?: string | null,
     observation?: string | null,
+    comboSelections?: ComboComponentSelection[],
   ) => void;
   clearCart: () => void;
   totalItems: number;
@@ -208,13 +211,6 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       const isFirstProduct = prev.length === 0;
 
       // Para combos com variações de componentes diferentes, cada combinação é tratada como item único no carrinho
-      const getComboKey = (ci: CartItem | typeof normalizedItem) => {
-        if (!ci.comboSelections || ci.comboSelections.length === 0) return "";
-        return ci.comboSelections
-          .map((s) => `${s.productId}:${s.productItemId || s.variation || ""}`)
-          .sort()
-          .join("|");
-      };
 
       const normalizedComboKey = getComboKey(normalizedItem);
       const normalizedObservation = normalizeCartObservation((normalizedItem as any).observation);
@@ -328,12 +324,13 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     orderBumpId?: string | null,
     customizationLineId?: string | null,
     observation?: string | null,
+    comboSelections?: ComboComponentSelection[],
   ) => {
     setItems((prev) =>
       reconcileOrderBumpItems(
         prev.filter(
           (item) =>
-            !isSameCartLine(item, productId, selectedVariation, orderBumpId, customizationLineId, observation)
+            !isSameCartLine(item, productId, selectedVariation, orderBumpId, customizationLineId, observation, comboSelections)
         )
       )
     );
@@ -346,13 +343,14 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     orderBumpId?: string | null,
     customizationLineId?: string | null,
     observation?: string | null,
+    comboSelections?: ComboComponentSelection[],
   ) => {
     if (quantity <= 0) {
       setItems((prev) =>
         reconcileOrderBumpItems(
           prev.filter(
             (item) =>
-              !isSameCartLine(item, productId, selectedVariation, orderBumpId, customizationLineId, observation)
+              !isSameCartLine(item, productId, selectedVariation, orderBumpId, customizationLineId, observation, comboSelections)
           )
         )
       );
@@ -361,7 +359,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
     setItems((prev) => {
       const targetIndex = prev.findIndex(
-        (item) => isSameCartLine(item, productId, selectedVariation, orderBumpId, customizationLineId, observation)
+        (item) => isSameCartLine(item, productId, selectedVariation, orderBumpId, customizationLineId, observation, comboSelections)
       );
       if (targetIndex === -1) return prev;
 

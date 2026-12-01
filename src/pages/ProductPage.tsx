@@ -8,6 +8,13 @@ import ProductImageModal from "@/components/ProductImageModal";
 import ProductContact from "@/components/product/ProductContact";
 import ProductDesktopGallery from "@/components/product/ProductDesktopGallery";
 import ProductInfo from "@/components/product/ProductInfo";
+import {
+  buildComboSelections,
+  getComboSelectionSlots,
+  isComboChoiceComplete,
+  toggleComboOption,
+  type ComboChoice,
+} from "@/utils/combo-selection";
 import ProductMobileGallery from "@/components/product/ProductMobileGallery";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useProduct } from "@/hooks/useProducts";
@@ -30,7 +37,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { getSelectedCombinationStock } from "@/utils/variation-stock";
 import { getReservedStockInCart } from "@/utils/cart-stock";
-import { isBumpLine, normalizeCartObservation } from "@/utils/cart-lines";
+import { isBumpLine, isSameCartLine, normalizeCartObservation } from "@/utils/cart-lines";
 import { useProductOrderBumps } from "@/hooks/useProductOrderBumps";
 import ProductOrderBumpGroup from "@/components/product/ProductOrderBumpGroup";
 import ProductCustomizationSection from "@/components/ProductCustomizationSection";
@@ -146,14 +153,39 @@ const ProductPage = () => {
     ? normalizeCartObservation(itemObservation)
     : null;
 
-  const cartItem = items.find(
-    (item) =>
-      item.product.id === product?.id &&
-      item.selectedVariation === selectedVariation &&
-      !isBumpLine(item) &&
-      !item.customizationLineId &&
-      normalizeCartObservation(item.observation) === normalizedItemObservation,
+  // Combo: itens sem variação fixa cujo produto tem variação pedem escolha (uma por grupo)
+  const comboSlots = useMemo(() => getComboSelectionSlots(product), [product]);
+  const [comboChoice, setComboChoice] = useState<ComboChoice>({});
+  useEffect(() => {
+    setComboChoice({});
+  }, [product?.id]);
+  const allComboComponentsSelected = !product?.isCombo || isComboChoiceComplete(comboSlots, comboChoice);
+  const formattedComboSelections = useMemo(
+    () => buildComboSelections(comboSlots, comboChoice),
+    [comboSlots, comboChoice],
   );
+  // Escolhas que identificam a linha do combo no carrinho (undefined para produto avulso)
+  const comboLineSelections = product?.isCombo ? formattedComboSelections : undefined;
+
+  const handleSelectComboOption = (slotKey: string, groupName: string, optionLabel: string) => {
+    setComboChoice((prev) => toggleComboOption(prev, slotKey, groupName, optionLabel));
+  };
+
+  const cartItem = allComboComponentsSelected
+    ? items.find(
+        (item) =>
+          !isBumpLine(item) &&
+          isSameCartLine(
+            item,
+            product?.id ?? "",
+            selectedVariation,
+            null,
+            null,
+            normalizedItemObservation,
+            comboLineSelections,
+          ),
+      )
+    : undefined;
 
   useEffect(() => {
     if (cartItem) {
@@ -174,48 +206,6 @@ const ProductPage = () => {
       return next;
     });
   };
-
-  const [comboSelections, setComboSelections] = useState<Record<string, string>>({});
-
-  const handleSelectComboOption = (componentKey: string, variationLabel: string) => {
-    setComboSelections((prev) => {
-      const next = { ...prev };
-      if (next[componentKey] === variationLabel) {
-        delete next[componentKey];
-      } else {
-        next[componentKey] = variationLabel;
-      }
-      return next;
-    });
-  };
-
-  const comboNeedsSelections = useMemo(() => {
-    if (!product?.isCombo || !product.comboItems) return [];
-    return product.comboItems.map((ci, idx) => {
-      const compKey = `${ci.productId}-${idx}`;
-      const cp = ci.componentProduct;
-      const groups = cp?.variationGroups && cp.variationGroups.length > 0
-        ? cp.variationGroups
-        : cp?.variationGroup
-          ? [cp.variationGroup]
-          : [];
-      return {
-        ci,
-        idx,
-        compKey,
-        needsSelection: !ci.variation && groups.length > 0,
-        groups,
-      };
-    });
-  }, [product]);
-
-  const allComboComponentsSelected = useMemo(() => {
-    if (!product?.isCombo) return true;
-    return comboNeedsSelections.every((item) => {
-      if (!item.needsSelection) return true;
-      return !!comboSelections[item.compKey];
-    });
-  }, [product, comboNeedsSelections, comboSelections]);
 
   const reservedInCombosAndCart = useMemo(() => {
     if (!product) return 0;
@@ -487,26 +477,18 @@ const ProductPage = () => {
 
     if (product.isCombo) {
       if (!canAddToCart || isUnavailable) return;
-      const formattedSelections = comboNeedsSelections
-        .filter((item) => item.needsSelection)
-        .map((item) => ({
-          productId: item.ci.productId,
-          productName: item.ci.productName,
-          variation: comboSelections[item.compKey],
-        }));
-
       const comboObs = isFoodStore && itemObservation.trim() ? itemObservation.trim().slice(0, 300) : undefined;
       addToCart({
         product,
-        comboSelections: formattedSelections,
+        comboSelections: formattedComboSelections,
         observation: comboObs,
       });
       if (quantity > 1) {
-        updateQuantity(product.id, quantity, undefined, undefined, undefined, comboObs);
+        updateQuantity(product.id, quantity, undefined, undefined, undefined, comboObs, formattedComboSelections);
       }
       setItemObservation("");
       addBumpsToCart();
-      triggerAddedModal({ product });
+      triggerAddedModal({ product, comboSelections: formattedComboSelections });
       setHasJustUpdated(true);
       handleNavigateToList();
       return;
@@ -543,7 +525,7 @@ const ProductPage = () => {
   const handleRemoveFromCart = () => {
     if (!cartItem || !product) return;
 
-    removeFromCart(product.id, selectedVariation, undefined, undefined, cartItem.observation ?? null);
+    removeFromCart(product.id, selectedVariation, undefined, undefined, cartItem.observation ?? null, comboLineSelections);
     setHasJustUpdated(false);
     setQuantity(1);
   };
@@ -654,7 +636,8 @@ const ProductPage = () => {
               variationGroups={variationGroups}
               selections={selections}
               onSelectOption={handleSelectOption}
-              comboSelections={comboSelections}
+              comboSlots={comboSlots}
+              comboChoice={comboChoice}
               onSelectComboOption={handleSelectComboOption}
               showServesCount={isFoodStore}
             />
@@ -795,7 +778,8 @@ const ProductPage = () => {
                 selections={selections}
                 isDesktop
                 onSelectOption={handleSelectOption}
-                comboSelections={comboSelections}
+                comboSlots={comboSlots}
+                comboChoice={comboChoice}
                 onSelectComboOption={handleSelectComboOption}
                 showServesCount={isFoodStore}
               />

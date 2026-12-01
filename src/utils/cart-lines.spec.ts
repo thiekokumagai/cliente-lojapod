@@ -137,3 +137,15 @@ describe("reconcileOrderBumpItems — múltiplos triggerCategoryIds (regra OU)",
     expect(reverted?.product.price).toBe(10);
   });
 });
+
+describe("isSameCartLine com escolhas de combo", () => {
+  const line = { product: { id: "combo-1" }, comboSelections: [{ productId: "juice", variation: "50mg" }] };
+  it("sem escolhas informadas, mantém o comportamento antigo", () => {
+    expect(isSameCartLine(line, "combo-1")).toBe(true);
+  });
+  it("com escolhas, só bate com a linha das mesmas escolhas", () => {
+    expect(isSameCartLine(line, "combo-1", undefined, null, null, null, [{ productId: "juice", variation: "50mg" }])).toBe(true);
+    expect(isSameCartLine(line, "combo-1", undefined, null, null, null, [{ productId: "juice", variation: "35mg" }])).toBe(false);
+    expect(isSameCartLine(line, "combo-1", undefined, null, null, null, [])).toBe(false);
+  });
+});

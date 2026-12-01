@@ -1,3 +1,6 @@
+import type { ComboComponentSelection } from "@/data/products";
+import { getComboKey } from "@/utils/combo-selection";
+
 /**
  * Uma linha do carrinho é identificada por produto + variação + oferta "Peça também" (`orderBumpId`).
  * A mesma bebida pode estar no carrinho duas vezes: normal (preço cheio) e como oferta (preço da
@@ -11,6 +14,7 @@ type LineLike = {
   isOrderBump?: boolean;
   customizationLineId?: string | null;
   observation?: string | null;
+  comboSelections?: ComboComponentSelection[];
 };
 
 /** Linha criada por uma oferta "Peça também" (tem o id da oferta). */
@@ -23,7 +27,10 @@ export const normalizeCartObservation = (value?: string | null): string | null =
 export const isBumpLine = (item: Pick<LineLike, "orderBumpId" | "isOrderBump">): boolean =>
   !!item.orderBumpId || !!item.isOrderBump;
 
-/** É a linha deste produto/variação/oferta/customização? `orderBumpId` ou `customizationLineId` ausentes = linha padrão. */
+/**
+ * É a linha deste produto/variação/oferta/customização? `orderBumpId` ou `customizationLineId` ausentes = linha padrão.
+ * `comboSelections` informado: só bate com a linha do combo com estas mesmas escolhas de variação.
+ */
 export const isSameCartLine = (
   item: LineLike,
   productId: string,
@@ -31,12 +38,14 @@ export const isSameCartLine = (
   orderBumpId?: string | null,
   customizationLineId?: string | null,
   observation?: string | null,
+  comboSelections?: ComboComponentSelection[],
 ): boolean =>
   item.product.id === productId &&
   item.selectedVariation === selectedVariation &&
   (item.orderBumpId ?? null) === (orderBumpId ?? null) &&
   (item.customizationLineId ?? null) === (customizationLineId ?? null) &&
-  normalizeCartObservation(item.observation) === normalizeCartObservation(observation);
+  normalizeCartObservation(item.observation) === normalizeCartObservation(observation) &&
+  (comboSelections === undefined || getComboKey(item) === getComboKey({ comboSelections }));
 
 /**
  * Ajusta o preço do item de acordo com as regras de forma de pagamento:
