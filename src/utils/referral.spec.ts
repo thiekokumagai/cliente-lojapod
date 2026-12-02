@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   buildReferralShareUrl,
   buildReferralWhatsAppText,
@@ -6,6 +6,8 @@ import {
   clearReferralCode,
   computeClientReferralDiscount,
   getStoredReferralCode,
+  isMobileShareDevice,
+  openReferralWhatsAppShare,
 } from "./referral";
 
 describe("referral utils", () => {
@@ -62,5 +64,108 @@ describe("referral utils", () => {
     expect(text).toContain("Loja Teste");
     expect(text).toContain("10% de desconto");
     expect(text).toContain(url);
+  });
+
+  it("detects mobile devices including iOS, Android and iPadOS", () => {
+    expect(
+      isMobileShareDevice(
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15",
+        5,
+      ),
+    ).toBe(true);
+    expect(
+      isMobileShareDevice("Mozilla/5.0 (Linux; Android 14; Pixel 8)", 5),
+    ).toBe(true);
+    expect(
+      isMobileShareDevice(
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15",
+        5,
+      ),
+    ).toBe(true);
+    expect(
+      isMobileShareDevice(
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        0,
+      ),
+    ).toBe(false);
+    expect(
+      isMobileShareDevice(
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15",
+        0,
+      ),
+    ).toBe(false);
+  });
+
+  it("mobile share navigates in same tab to whatsapp:// without calling window.open", () => {
+    const navigate = vi.fn();
+    const openWindow = vi.fn();
+    let scheduledCb: (() => void) | null = null;
+    const scheduleFallback = vi.fn((cb: () => void) => {
+      scheduledCb = cb;
+    });
+
+    openReferralWhatsAppShare("Oi teste!", {
+      isMobile: true,
+      navigate,
+      openWindow,
+      getVisibilityState: () => "hidden",
+      scheduleFallback,
+    });
+
+    expect(openWindow).not.toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledWith("whatsapp://send?text=Oi%20teste!");
+    expect(scheduleFallback).toHaveBeenCalledWith(expect.any(Function), 1500);
+
+    // App abriu e a aba ficou oculta: não dispara fallback web
+    scheduledCb?.();
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(openWindow).not.toHaveBeenCalled();
+  });
+
+  it("mobile share falls back to api.whatsapp.com in same tab if page stays visible", () => {
+    const navigate = vi.fn();
+    const openWindow = vi.fn();
+    let scheduledCb: (() => void) | null = null;
+
+    openReferralWhatsAppShare("Oi teste!", {
+      isMobile: true,
+      navigate,
+      openWindow,
+      getVisibilityState: () => "visible",
+      scheduleFallback: (cb) => {
+        scheduledCb = cb;
+      },
+    });
+
+    scheduledCb?.();
+    expect(openWindow).not.toHaveBeenCalled();
+    expect(navigate).toHaveBeenNthCalledWith(
+      1,
+      "whatsapp://send?text=Oi%20teste!",
+    );
+    expect(navigate).toHaveBeenNthCalledWith(
+      2,
+      "https://api.whatsapp.com/send?text=Oi%20teste!",
+    );
+  });
+
+  it("desktop share opens api.whatsapp.com in a new tab", () => {
+    const navigate = vi.fn();
+    const openWindow = vi.fn();
+
+    openReferralWhatsAppShare("Oi teste!", {
+      isMobile: false,
+      navigate,
+      openWindow,
+    });
+
+    expect(navigate).not.toHaveBeenCalled();
+    expect(openWindow).toHaveBeenCalledTimes(1);
+    expect(openWindow).toHaveBeenCalledWith(
+      "https://api.whatsapp.com/send?text=Oi%20teste!",
+      "_blank",
+      "noopener,noreferrer",
+    );
   });
 });

@@ -25,6 +25,7 @@ import {
 import {
   buildReferralShareUrl,
   buildReferralWhatsAppText,
+  openReferralWhatsAppShare,
 } from "@/utils/referral";
 import { subscribeToOrderStatus } from "@/services/order-socket";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
@@ -925,11 +926,7 @@ export default function OrderSuccessPage() {
                         storeName: storeSettings?.storeName,
                         program: referralProgram,
                       });
-                      window.open(
-                        `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`,
-                        "_blank",
-                        "noopener,noreferrer",
-                      );
+                      openReferralWhatsAppShare(msg);
                     }}
                     className="flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
                   >

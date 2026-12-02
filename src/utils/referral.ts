@@ -107,3 +107,63 @@ export function buildReferralWhatsAppText(input: {
   }
   return `Oi! Te indiquei para comprar na ${store} e ganhar ${benefit}. Peça pelo meu link: ${input.shareUrl} (código ${normalizeReferralCode(input.code)})`;
 }
+
+export function isMobileShareDevice(
+  userAgent = typeof navigator !== "undefined" ? navigator.userAgent : "",
+  maxTouchPoints = typeof navigator !== "undefined" ? navigator.maxTouchPoints : 0,
+): boolean {
+  if (/Android|iPhone|iPad|iPod/i.test(userAgent)) return true;
+  return /Macintosh/i.test(userAgent) && maxTouchPoints > 1;
+}
+
+export interface ReferralWhatsAppShareDeps {
+  isMobile?: boolean;
+  navigate?: (url: string) => void;
+  openWindow?: (url: string, target: string, features: string) => unknown;
+  getVisibilityState?: () => DocumentVisibilityState;
+  scheduleFallback?: (cb: () => void, ms: number) => unknown;
+  fallbackDelayMs?: number;
+}
+
+/**
+ * Abre o compartilhamento do Indique e Ganhe no WhatsApp.
+ * No mobile (iOS Safari, Android e navegadores embutidos), evita window.open(..., "_blank"),
+ * que deixa uma aba em branco, abrindo whatsapp:// na mesma aba com fallback web na mesma aba.
+ */
+export function openReferralWhatsAppShare(
+  message: string,
+  deps: ReferralWhatsAppShareDeps = {},
+): void {
+  const encoded = encodeURIComponent(message);
+  const urlApp = `whatsapp://send?text=${encoded}`;
+  const urlWeb = `https://api.whatsapp.com/send?text=${encoded}`;
+  const mobile = deps.isMobile ?? isMobileShareDevice();
+
+  if (mobile) {
+    const navigate =
+      deps.navigate ??
+      ((url: string) => {
+        window.location.href = url;
+      });
+    const getVisibilityState =
+      deps.getVisibilityState ?? (() => document.visibilityState);
+    const scheduleFallback =
+      deps.scheduleFallback ??
+      ((cb: () => void, ms: number) => window.setTimeout(cb, ms));
+    const fallbackDelayMs = deps.fallbackDelayMs ?? 1500;
+
+    navigate(urlApp);
+    scheduleFallback(() => {
+      if (getVisibilityState() === "visible") {
+        navigate(urlWeb);
+      }
+    }, fallbackDelayMs);
+    return;
+  }
+
+  const openWindow =
+    deps.openWindow ??
+    ((url: string, target: string, features: string) =>
+      window.open(url, target, features));
+  openWindow(urlWeb, "_blank", "noopener,noreferrer");
+}
