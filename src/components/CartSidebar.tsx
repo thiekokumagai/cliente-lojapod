@@ -72,6 +72,7 @@ import {
   normalizeLoyaltyPhone,
   savePersistedLoyaltyRedemption,
 } from "@/utils/loyalty-redemption-storage";
+import { formatLoyaltyWhatsAppLines, type OrderLoyaltyStatus } from "@/utils/loyalty-status-lines";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { trackEvent, trackCustomEvent } from "@/components/FacebookPixel";
 import { generatePixPayload } from "@/utils/pix";
@@ -170,6 +171,8 @@ type FinalizedOrder = {
   changeFor: string;
   estimatedTimeStr?: string | null;
   redeemedReward?: { rewardType: string; rewardTitle: string } | null;
+  /** Saldo de fidelidade do cliente e quanto o pedido rende (vem da API ao criar o pedido). */
+  loyaltyStatus?: OrderLoyaltyStatus | null;
   loyaltyDiscount?: number;
   referralCodeUsed?: string | null;
   referralDiscount?: number;
@@ -1395,6 +1398,7 @@ const CartSidebar = () => {
     }
 
     lines.push(`Pagamento: ${pagamentoType}`);
+    lines.push(...formatLoyaltyWhatsAppLines(finalizedOrder?.loyaltyStatus));
     
     if (checkoutDeliveryModality === "STORE_PICKUP") {
       const pickupAddress = [
@@ -1614,6 +1618,7 @@ const CartSidebar = () => {
         changeFor,
         estimatedTimeStr: deliveryModality === "STORE_PICKUP" ? null : deliveryEstimatedTime,
         redeemedReward,
+        loyaltyStatus: result.loyaltyStatus ?? null,
         items: orderItems,
       });
 

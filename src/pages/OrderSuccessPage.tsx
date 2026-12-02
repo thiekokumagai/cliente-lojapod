@@ -36,6 +36,7 @@ import { formatOrderStatus } from "@/utils/order-status";
 import { useFreight } from "@/hooks/use-calculator-freight";
 import { getOrderDeliveryEstimate, saveOrderDeliveryEstimate } from "@/utils/order-delivery-estimate";
 import { toast } from "sonner";
+import { formatLoyaltyWhatsAppLines } from "@/utils/loyalty-status-lines";
 
 const formatPrice = (price: number) => `R$ ${price.toFixed(2).replace(".", ",")}`;
 
@@ -354,7 +355,7 @@ export default function OrderSuccessPage() {
     }
 
     if (Number(order.paymentDiscount) > 0) {
-      lines.push(`Desconto: ${formatPrice(Number(order.paymentDiscount))}`);
+      lines.push(`${isPixMethod ? "Desconto PIX" : "Desconto"}: -${formatPrice(Number(order.paymentDiscount))}`);
     }
 
     if (Number(order.installmentSurcharge) > 0) {
@@ -369,6 +370,7 @@ export default function OrderSuccessPage() {
     } else {
       lines.push(`Status do pedido: ${formatOrderStatus(order.status, order.deliveryModality)}`);
     }
+    lines.push(...formatLoyaltyWhatsAppLines(order.loyaltyStatus, order));
 
     if (order.deliveryModality === "STORE_PICKUP") {
       lines.push(`Para entregar em: Retirada na loja`);
@@ -821,6 +823,30 @@ export default function OrderSuccessPage() {
                 <span>Taxa de Entrega</span>
                 <span>{Number(order.freight) > 0 ? formatPrice(Number(order.freight)) : "Grátis"}</span>
               </div>
+              {Number(order.couponDiscount) > 0 && (
+                <div className="flex justify-between text-emerald-600 font-medium">
+                  <span>Cupom{order.couponTitle ? ` (${order.couponTitle})` : ""}</span>
+                  <span>-{formatPrice(Number(order.couponDiscount))}</span>
+                </div>
+              )}
+              {Number(order.receiptDiscount) > 0 && (
+                <div className="flex justify-between text-emerald-600 font-medium">
+                  <span>Fidelidade</span>
+                  <span>-{formatPrice(Number(order.receiptDiscount))}</span>
+                </div>
+              )}
+              {Number(order.paymentDiscount) > 0 && (
+                <div className="flex justify-between text-emerald-600 font-medium">
+                  <span>{isPixMethod ? "Desconto PIX" : "Desconto"}</span>
+                  <span>-{formatPrice(Number(order.paymentDiscount))}</span>
+                </div>
+              )}
+              {Number(order.installmentSurcharge) > 0 && (
+                <div className="flex justify-between text-muted-foreground">
+                  <span>Acréscimo cartão</span>
+                  <span>{formatPrice(Number(order.installmentSurcharge))}</span>
+                </div>
+              )}
               {Number(order.referralDiscount) > 0 && (
                 <div className="flex justify-between text-emerald-600 font-medium">
                   <span>

@@ -1,4 +1,5 @@
 import { api } from "./api";
+import type { OrderLoyaltyStatus } from "@/utils/loyalty-status-lines";
 
 export interface CreateOrderPayload {
   customerName: string;
@@ -72,7 +73,10 @@ export interface MercadoPagoCardResponse {
 
 export const ordersService = {
   async createStoreOrder(payload: CreateOrderPayload) {
-    return api.post<{ id: string; orderNumber: number }>("/store/orders", payload);
+    return api.post<{ id: string; orderNumber: number; loyaltyStatus?: OrderLoyaltyStatus | null }>(
+      "/store/orders",
+      payload,
+    );
   },
   async getStoreOrder(orderId: string) {
     return api.get<any>(`/store/orders/${orderId}`);
