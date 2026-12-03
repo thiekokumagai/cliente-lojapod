@@ -1,18 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
 import { orderBumpsService, type OrderBumpSuggestion } from "@/services/order-bumps";
-import { offersForProductScreen } from "@/utils/order-bump-selection";
+import { buildBumpLines, type BumpLine } from "@/utils/order-bump-selection";
 import type { BusinessType } from "@/hooks/useStoreSettings";
 
 /**
  * Ofertas "Peça também" marcadas para a TELA DO PRODUTO (e para "os dois") que combinam com o produto
- * aberto. `enabled` falso (produto já no carrinho, esgotado...) não busca nada. Erro de rede: sem ofertas,
- * a tela do produto continua normal. Ofertas com variação ou montagem (loja de comida) ficam de fora.
+ * aberto, já em linhas escolhíveis (oferta com variação = uma linha por opção com estoque).
+ * `enabled` falso (produto já no carrinho, esgotado...) não busca nada. Erro de rede: sem ofertas,
+ * a tela do produto continua normal. Ofertas com montagem (loja de comida) ficam só no carrinho.
  */
 export function useProductOrderBumps(
   productId: string | undefined,
   enabled = true,
   businessType?: BusinessType,
-): OrderBumpSuggestion[] {
+): BumpLine[] {
   const [offers, setOffers] = useState<OrderBumpSuggestion[]>([]);
 
   useEffect(() => {
@@ -36,5 +37,5 @@ export function useProductOrderBumps(
     };
   }, [productId, enabled]);
 
-  return useMemo(() => offersForProductScreen(offers, businessType), [offers, businessType]);
+  return useMemo(() => buildBumpLines(offers, businessType), [offers, businessType]);
 }

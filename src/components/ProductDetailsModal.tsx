@@ -427,13 +427,13 @@ const ProductDetailsModal = ({
   // Ofertas "Peça também" marcadas para a tela do produto (grupo opcional, ex.: "Leve junto uma Bebida").
   // O + só guarda a escolha; o "Adicionar" coloca o produto e as ofertas no carrinho.
   const showBumps = (canCustomize || quantityInCart === 0) && !isUnavailable && !isCombinationUnavailable;
-  const bumpOffers = useProductOrderBumps(product.id, showBumps, storeSettings?.businessType);
+  const bumpLines = useProductOrderBumps(product.id, showBumps, storeSettings?.businessType);
   const [bumpSelection, setBumpSelection] = useState<BumpSelection>({});
-  const activeBumpSelection = useMemo(() => pruneSelection(bumpSelection, bumpOffers), [bumpSelection, bumpOffers]);
-  const bumpsTotal = useMemo(() => selectionTotal(activeBumpSelection, bumpOffers), [activeBumpSelection, bumpOffers]);
+  const activeBumpSelection = useMemo(() => pruneSelection(bumpSelection, bumpLines), [bumpSelection, bumpLines]);
+  const bumpsTotal = useMemo(() => selectionTotal(activeBumpSelection, bumpLines), [activeBumpSelection, bumpLines]);
 
   const addBumpsToCart = () => {
-    addChosenOffersToCart(chosenOffers(activeBumpSelection, bumpOffers), addToCart, updateQuantity, storeSettings?.businessType);
+    addChosenOffersToCart(chosenOffers(activeBumpSelection, bumpLines), addToCart, updateQuantity, storeSettings?.businessType);
     setBumpSelection({});
   };
 
@@ -842,7 +842,7 @@ const ProductDetailsModal = ({
             )}
 
             {showBumps && (
-              <ProductOrderBumpGroup offers={bumpOffers} selection={activeBumpSelection} onChange={setBumpSelection} />
+              <ProductOrderBumpGroup lines={bumpLines} selection={activeBumpSelection} onChange={setBumpSelection} />
             )}
 
             <div className="mt-6 border-t border-border-subtle pt-6">
