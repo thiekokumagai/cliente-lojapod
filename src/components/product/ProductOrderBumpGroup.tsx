@@ -16,6 +16,9 @@ import {
 
 const formatPrice = (price: number) => `R$ ${price.toFixed(2).replace(".", ",")}`;
 
+// Preço na mesma cor da listagem de produtos (a cor de preço que a loja configurou)
+const PRICE_STYLE = { color: "var(--price-color, var(--primary-custom, #dc2626))" };
+
 interface ProductOrderBumpGroupProps {
   lines: BumpLine[];
   selection: BumpSelection;
@@ -23,7 +26,7 @@ interface ProductOrderBumpGroupProps {
 }
 
 /**
- * "Peça também" dentro da tela do produto, no mesmo formato da sacola: cards com foto, preço e "+".
+ * "Peça também" dentro da tela do produto: um produto por linha (foto, nome e preço, "+" à direita).
  * Oferta sem variação: o "+" soma e vira − quantidade +. Oferta com variação (ex.: Nicotina): o "+" abre a
  * escolha da variação, e as escolhidas aparecem embaixo do nome (toque para tirar uma).
  * Nada vai para o carrinho aqui: quem coloca é o botão "Adicionar" da tela do produto.
@@ -77,11 +80,7 @@ const ProductOrderBumpGroup = ({ lines, selection, onChange }: ProductOrderBumpG
               )}
             </div>
 
-            <div
-              className="flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-none no-scrollbar"
-              role="list"
-              aria-label={`Sugestões: ${group.title}`}
-            >
+            <ul className="divide-y divide-border/50" aria-label={`Sugestões: ${group.title}`}>
               {group.offers.map((offer) => {
                 const offerLines = linesOf(offer);
                 const isVariation = offer.product.hasVariations;
@@ -93,8 +92,8 @@ const ProductOrderBumpGroup = ({ lines, selection, onChange }: ProductOrderBumpG
                 const original = Number(offer.product.originalPrice);
 
                 return (
-                  <article key={offer.bumpId} className="w-[122px] shrink-0 snap-start sm:w-[134px]" role="listitem">
-                    <div className="relative h-[120px] overflow-hidden rounded-3xl bg-muted sm:h-[138px]">
+                  <li key={offer.bumpId} className="flex items-center gap-3 py-3">
+                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-muted">
                       {offer.product.imageUrl ? (
                         <img
                           src={buildImageUrl(offer.product.imageUrl)}
@@ -104,53 +103,18 @@ const ProductOrderBumpGroup = ({ lines, selection, onChange }: ProductOrderBumpG
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">Sem foto</div>
-                      )}
-
-                      {quickLine && quickQty > 0 ? (
-                        <div className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-background p-1 shadow-md">
-                          <button
-                            type="button"
-                            onClick={() => onChange(decrease(selection, quickLine.key))}
-                            aria-label={`Diminuir ${offer.product.title}`}
-                            className="flex h-9 w-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted"
-                          >
-                            <Minus className="h-4 w-4" aria-hidden="true" />
-                          </button>
-                          <span className="min-w-5 text-center text-sm font-semibold tabular-nums text-foreground" aria-live="polite">
-                            {quickQty}
-                          </span>
-                          <button
-                            type="button"
-                            disabled={!canIncrease(selection, quickLine, inCart(quickLine))}
-                            onClick={() => add(quickLine)}
-                            aria-label={`Adicionar ${offer.product.title}`}
-                            className="flex h-9 w-9 items-center justify-center rounded-full text-primary transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
-                          >
-                            <Plus className="h-5 w-5" aria-hidden="true" />
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={!canAddAny}
-                          onClick={() => (isVariation ? setChoosing(offer) : add(quickLine))}
-                          className="absolute bottom-2.5 right-2.5 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md transition-transform hover:scale-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 sm:h-[38px] sm:w-[38px]"
-                          aria-label={`Adicionar ${offer.product.title}`}
-                        >
-                          <Plus className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
-                        </button>
+                        <div className="flex h-full w-full items-center justify-center text-[10px] text-muted-foreground">Sem foto</div>
                       )}
                     </div>
 
-                    <div className="pt-2">
-                      <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                        <span className="text-sm font-semibold tabular-nums text-primary">{formatPrice(price)}</span>
+                    <div className="min-w-0 flex-1">
+                      <h4 className="line-clamp-2 text-sm font-medium leading-5 text-foreground">{offer.product.title}</h4>
+                      <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5">
+                        <span className="text-sm font-semibold tabular-nums" style={PRICE_STYLE}>{formatPrice(price)}</span>
                         {offer.product.hasDiscount && original > price && (
                           <span className="text-xs text-muted-foreground line-through">{formatPrice(original)}</span>
                         )}
                       </div>
-                      <h4 className="mt-1 line-clamp-2 min-h-10 text-sm leading-5 text-foreground">{offer.product.title}</h4>
 
                       {chosenVariations.length > 0 && (
                         <div className="mt-1 flex flex-wrap gap-1">
@@ -169,11 +133,44 @@ const ProductOrderBumpGroup = ({ lines, selection, onChange }: ProductOrderBumpG
                         </div>
                       )}
                     </div>
-                  </article>
+
+                    {quickLine && quickQty > 0 ? (
+                      <div className="flex h-10 shrink-0 items-center gap-2 rounded-xl bg-primary px-1.5 text-primary-foreground">
+                        <button
+                          type="button"
+                          onClick={() => onChange(decrease(selection, quickLine.key))}
+                          aria-label={`Diminuir ${offer.product.title}`}
+                          className="flex h-7 w-7 items-center justify-center rounded-full bg-primary-foreground/20"
+                        >
+                          <Minus className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                        <span className="min-w-5 text-center text-sm font-semibold tabular-nums" aria-live="polite">
+                          {quickQty}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={!canIncrease(selection, quickLine, inCart(quickLine))}
+                          onClick={() => add(quickLine)}
+                          aria-label={`Adicionar ${offer.product.title}`}
+                          className="flex h-7 w-7 items-center justify-center rounded-full bg-primary-foreground/20 disabled:cursor-not-allowed disabled:bg-muted/40 disabled:text-muted-foreground disabled:opacity-50"
+                        >
+                          <Plus className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </div>
+                    ) : (                      <button
+                        type="button"
+                        disabled={!canAddAny}
+                        onClick={() => (isVariation ? setChoosing(offer) : add(quickLine))}
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md transition-transform hover:scale-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+                        aria-label={`Adicionar ${offer.product.title}`}
+                      >
+                        <Plus className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
+                      </button>
+                    )}
+                  </li>
                 );
               })}
-            </div>
-          </section>
+            </ul>          </section>
         );
       })}
 
