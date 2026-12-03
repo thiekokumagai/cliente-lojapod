@@ -141,16 +141,15 @@ describe("ProductDetailsModal: grupo 'Peça também' dentro da tela do produto",
     expect(getSuggestions).toHaveBeenCalledWith(["donuts"], "PRODUCT");
   });
 
-  it("mostra título, nome, descrição curta e preço de cada oferta (sem 'Escolha até 10 opções')", async () => {
+  it("mostra título, nome e preço de cada oferta em cards, como na sacola (sem 'Escolha até 10 opções')", async () => {
     renderModal();
     const group = await screen.findByTestId("product-order-bump-group");
 
     expect(within(group).getByText("Leve junto uma Bebida")).toBeInTheDocument();
     expect(within(group).queryByText(/Escolha até/)).not.toBeInTheDocument();
     expect(within(group).getByText("Coca-Cola 310ml")).toBeInTheDocument();
-    expect(within(group).getAllByText("Lata 310ml")).toHaveLength(2);
-    expect(within(group).getByText("+ R$ 7,00")).toBeInTheDocument();
-    expect(within(group).getByText("+ R$ 6,50")).toBeInTheDocument();
+    expect(within(group).getByText("R$ 7,00")).toBeInTheDocument();
+    expect(within(group).getByText("R$ 6,50")).toBeInTheDocument();
   });
 
   it("o + só GUARDA a escolha: nada entra no carrinho, e o total do Adicionar soma as ofertas", async () => {

@@ -15,19 +15,29 @@ interface RawVariation {
 export function convertSuggestionToProduct(sug: OrderBumpSuggestion): Product {
   const raw = sug.product;
 
-  // Monta os variationGroups caso o produto tenha variações
+  // Monta os variationGroups caso o produto tenha variações. A variação é global da loja (ex.: "Nicotina"
+  // com 3mg...50mg): só entram os valores que ESTE produto tem em algum item com estoque, com o estoque deles.
   const variationGroups: ProductVariationGroup[] = [];
   const rawVariations = (raw as unknown as { variations?: RawVariation[] }).variations;
+  const stockByValue = new Map<string, number>();
+  for (const it of raw.items || []) {
+    for (const opt of it.options || []) {
+      const value = opt.option.value;
+      stockByValue.set(value, (stockByValue.get(value) ?? 0) + (it.stock || 0));
+    }
+  }
   if (rawVariations && rawVariations.length > 0) {
     for (const vItem of rawVariations) {
       const v = vItem?.variation;
       if (!v || !v.options || v.options.length === 0) continue;
 
-      const options = v.options.map((opt) => ({
-        label: opt.value,
-        available: true,
-        stock: raw.totalStock,
-      }));
+      const options = v.options
+        .filter((opt) => (stockByValue.get(opt.value) ?? 0) > 0)
+        .map((opt) => ({
+          label: opt.value,
+          available: true,
+          stock: stockByValue.get(opt.value) ?? 0,
+        }));
 
       if (options.length > 0) {
         variationGroups.push({

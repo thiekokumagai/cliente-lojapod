@@ -105,7 +105,7 @@ describe("ProductPage: grupo 'Peça também' dentro da página do produto", () =
     expect(getSuggestions).toHaveBeenCalledWith(["donuts"], "PRODUCT");
     expect(screen.getAllByText("Leve junto uma Bebida").length).toBeGreaterThan(0);
     expect(screen.queryByText(/Escolha até/)).not.toBeInTheDocument();
-    expect(screen.getAllByText("+ R$ 7,00").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("R$ 7,00").length).toBeGreaterThan(0);
   });
 
   it("o + só guarda a escolha: o carrinho não muda e o botão passa a mostrar o total somado", async () => {
