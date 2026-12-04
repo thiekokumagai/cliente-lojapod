@@ -3,6 +3,7 @@ import SearchFilterButton from "./SearchFilterButton";
 import { useCart } from "@/contexts/CartContext";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
 import StoreHoursTopBar from "./StoreHoursTopBar";
+import { LogoWithHat } from "@/components/seasonal/LogoWithHat";
 
 interface UrbanHeaderProps {
   onOpenCategoriesMenu?: () => void;
@@ -32,11 +33,13 @@ export default function UrbanHeader({ onOpenCategoriesMenu }: UrbanHeaderProps) 
             <div className="flex items-center shrink-0">
               <a href="/" className="flex items-center gap-2">
                 {logoUrl ? (
-                  <img
-                    src={logoUrl}
-                    alt={storeName}
-                    className="h-14 sm:h-16 w-auto object-contain max-w-[200px] sm:max-w-[260px]"
-                  />
+                  <LogoWithHat>
+                    <img
+                      src={logoUrl}
+                      alt={storeName}
+                      className="h-14 sm:h-16 w-auto object-contain max-w-[200px] sm:max-w-[260px]"
+                    />
+                  </LogoWithHat>
                 ) : (
                   <span className="text-2xl sm:text-3xl font-black tracking-tight text-white uppercase">
                     {storeName}

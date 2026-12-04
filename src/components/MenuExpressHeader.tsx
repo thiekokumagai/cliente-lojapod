@@ -5,6 +5,7 @@ import { useCart } from "@/contexts/CartContext";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
 import { useBusinessStatus } from "@/hooks/useBusinessStatus";
 import StoreHoursTopBar from "./StoreHoursTopBar";
+import { LogoWithHat } from "@/components/seasonal/LogoWithHat";
 import {
   Dialog,
   DialogContent,
@@ -48,11 +49,13 @@ export default function MenuExpressHeader() {
           <div className="flex items-start sm:items-center gap-3 md:gap-4 flex-1 min-w-0">
             <Link to="/" className="shrink-0 group hover:opacity-95 transition-opacity" title="Ir para a página inicial">
               {settings?.logoUrl ? (
-                <img
-                  src={settings.logoUrl}
-                  alt={settings.storeName || "Logo"}
-                  className="h-16 w-16 md:h-20 md:w-20 rounded-2xl object-cover border border-border shadow-sm shrink-0 group-hover:shadow-md transition-shadow cursor-pointer"
-                />
+                <LogoWithHat>
+                  <img
+                    src={settings.logoUrl}
+                    alt={settings.storeName || "Logo"}
+                    className="h-16 w-16 md:h-20 md:w-20 rounded-2xl object-cover border border-border shadow-sm shrink-0 group-hover:shadow-md transition-shadow cursor-pointer"
+                  />
+                </LogoWithHat>
               ) : (
                 <div className="h-16 w-16 md:h-20 md:w-20 rounded-2xl bg-muted flex items-center justify-center font-bold text-xl text-muted-foreground shrink-0 cursor-pointer">
                   {settings?.storeName?.charAt(0) || "L"}

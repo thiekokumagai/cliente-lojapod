@@ -8,6 +8,7 @@ import CategoriesMenu from "@/components/CategoriesMenu";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
 import { useBusinessStatus } from "@/hooks/useBusinessStatus";
 import { AlertCircle, Clock } from "lucide-react";
+import { LogoWithHat } from "@/components/seasonal/LogoWithHat";
 import {
   Dialog,
   DialogContent,
@@ -83,7 +84,9 @@ const SiteHeader = () => {
 
             <Link to="/" className="relative">
               {settings?.logoUrl && (
-                <img src={settings?.logoUrl} alt={settings?.storeName || ""} className="h-12 w-full object-contain" />
+                <LogoWithHat>
+                  <img src={settings?.logoUrl} alt={settings?.storeName || ""} className="h-12 w-auto max-w-full object-contain" />
+                </LogoWithHat>
               )}
             </Link>
 
@@ -148,7 +151,9 @@ const SiteHeader = () => {
           <div className="flex items-center gap-6">
             <Link to="/" className="flex items-center gap-2">
               {settings?.logoUrl && (
-                <img src={settings?.logoUrl} alt={settings?.storeName || ""} className="h-20 w-full object-contain" />
+                <LogoWithHat>
+                  <img src={settings?.logoUrl} alt={settings?.storeName || ""} className="h-20 w-auto max-w-full object-contain" />
+                </LogoWithHat>
               )}
             </Link>
           </div>

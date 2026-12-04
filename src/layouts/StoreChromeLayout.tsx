@@ -4,6 +4,9 @@ import { Outlet } from "react-router-dom";
 import AddedToCartModal from "@/components/AddedToCartModal";
 import BackToTopButton from "@/components/BackToTopButton";
 import CartSidebar from "@/components/CartSidebar";
+import SeasonalTopBanner from "@/components/seasonal/SeasonalTopBanner";
+import SeasonalOpeningEffect from "@/components/seasonal/SeasonalOpeningEffect";
+import { SeasonalLights, SeasonalSnow } from "@/components/seasonal/SeasonalDecorations";
 import StoreClosedModal from "@/components/StoreClosedModal";
 import StoreTemporarilyClosedOverlay from "@/components/StoreTemporarilyClosedOverlay";
 import MobileBottomNav from "@/components/MobileBottomNav";
@@ -152,6 +155,13 @@ const StoreChromeLayout = () => {
 
   return (
     <>
+      {/* Tema sazonal: faixa do topo temporária (só com o tema ativo e texto preenchido) */}
+      {/* Tema sazonal: pisca-pisca no topo e neve por cima (só os enfeites ligados no admin) */}
+      <SeasonalLights />
+      <SeasonalTopBanner />
+      {/* Tema sazonal: efeito ao abrir a loja (por cima, sem bloquear) */}
+      <SeasonalOpeningEffect />
+      <SeasonalSnow />
       <Outlet />
       <CartSidebar />
       <AddedToCartModal />

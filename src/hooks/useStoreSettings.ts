@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getApiHeaders, getApiBaseUrl, getSubdomain } from "@/services/api";
+import type { ActiveSeasonalTheme } from "@/seasonal/seasonal-themes";
 
 export type BusinessType = "POD" | "FOOD" | "ACAI";
 
@@ -86,6 +87,8 @@ interface StoreSettings {
   primaryColor?: string;
   secondaryColor?: string;
   priceColor?: string;
+  /** Tema sazonal valendo agora (decoração, ex.: Natal). A API só manda quando ligado e dentro das datas. */
+  activeSeasonalTheme?: ActiveSeasonalTheme | null;
   defaultProductSort?: string | null;
   autoHideOutOfStock?: boolean;
   enableStockAlertNotification?: boolean;

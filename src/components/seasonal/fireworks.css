@@ -1,0 +1,92 @@
+/*
+ * Efeito "Fogos" do Ano Novo (só CSS, ~2,4 s): três explosões e a mensagem no centro; depois tudo some.
+ * A camada não recebe clique (pointer-events: none): a loja continua usável por baixo.
+ */
+.sfw-root {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  overflow: hidden;
+  background: radial-gradient(circle at center, rgba(15, 23, 42, 0.28), rgba(15, 23, 42, 0) 65%);
+  animation: sfw-fade-out 0.45s ease-in 1.95s forwards;
+}
+.sfw-root.sfw-contained {
+  position: absolute;
+  z-index: 20;
+}
+
+.sfw-burst {
+  position: absolute;
+  left: var(--sfw-x);
+  top: var(--sfw-y);
+  width: 0;
+  height: 0;
+}
+.sfw-spark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--sfw-color);
+  box-shadow: 0 0 6px 2px var(--sfw-color);
+  opacity: 0;
+  transform: rotate(var(--sfw-angle)) translateY(0);
+  animation: sfw-explode 1.1s ease-out var(--sfw-delay) both;
+}
+
+.sfw-message {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.92);
+  color: #facc15;
+  font-weight: 800;
+  font-size: 20px;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  animation: sfw-rise 0.45s ease-out 0.55s both;
+}
+
+@keyframes sfw-explode {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--sfw-angle)) translateY(0) scale(0.6);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--sfw-angle)) translateY(-90px) scale(1);
+  }
+}
+@keyframes sfw-rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -35%) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes sfw-fade-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sfw-root {
+    display: none;
+  }
+}
