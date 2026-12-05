@@ -70,7 +70,8 @@ export function forgetOrder(id: string) {
 
 const isNotFound = (err: unknown) => {
   const status = (err as { status?: number })?.status;
-  return status === 404 || status === 400;
+  // 410 = link do pedido expirou (24 h): some da lista como um pedido inexistente
+  return status === 404 || status === 400 || status === 410;
 };
 
 /**

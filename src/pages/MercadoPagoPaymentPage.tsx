@@ -9,6 +9,8 @@ import { useStoreFavicon } from "@/hooks/useStoreFavicon";
 import { useNoIndex } from "@/hooks/useNoIndex";
 import { getMercadoPagoCheckout } from "@/lib/mercadopago";
 import { ordersService } from "@/services/orders";
+import OrderLinkExpired from "@/components/OrderLinkExpired";
+import { expiredOrderNumber, isOrderLinkExpiredError } from "@/utils/order-link";
 import { hexToHslTriplet, prefersDarkText } from "@/utils/color";
 import { cn } from "@/lib/utils";
 
@@ -66,6 +68,7 @@ export default function MercadoPagoPaymentPage() {
 
   const [order, setOrder] = useState<PaymentOrder | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [expired, setExpired] = useState<{ orderNumber: number | null } | null>(null);
 
   const goToSuccess = () => navigate(`/pedido/${id}/sucesso`, { replace: true });
 
@@ -82,7 +85,12 @@ export default function MercadoPagoPaymentPage() {
         }
         setOrder(loaded);
       })
-      .catch(() => active && setError("Não foi possível carregar o pedido."));
+      .catch((err) => {
+        if (!active) return;
+        // Link com mais de 24 h: não cobra mais; mostra a tela de link expirado
+        if (isOrderLinkExpiredError(err)) setExpired({ orderNumber: expiredOrderNumber(err) });
+        setError("Não foi possível carregar o pedido.");
+      });
     return () => {
       active = false;
     };
@@ -101,6 +109,10 @@ export default function MercadoPagoPaymentPage() {
     !!storeSettings &&
     order.status !== "CANCELLED" &&
     ((method === "pix" && checkout.pix) || (method === "cartao" && checkout.card));
+
+  if (expired) {
+    return <OrderLinkExpired orderNumber={expired.orderNumber} />;
+  }
 
   let body: JSX.Element;
   if (error) {

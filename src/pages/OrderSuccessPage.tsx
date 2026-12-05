@@ -38,6 +38,8 @@ import { useFreight } from "@/hooks/use-calculator-freight";
 import { getOrderDeliveryEstimate, saveOrderDeliveryEstimate } from "@/utils/order-delivery-estimate";
 import { toast } from "sonner";
 import { formatLoyaltyWhatsAppLines } from "@/utils/loyalty-status-lines";
+import OrderLinkExpired from "@/components/OrderLinkExpired";
+import { expiredOrderNumber, isOrderLinkExpiredError } from "@/utils/order-link";
 
 const formatPrice = (price: number) => `R$ ${price.toFixed(2).replace(".", ",")}`;
 
@@ -75,6 +77,8 @@ export default function OrderSuccessPage() {
   const [copiedRefLink, setCopiedRefLink] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // Link com mais de 24 h: a API só devolve o número do pedido
+  const [expired, setExpired] = useState<{ orderNumber: number | null } | null>(null);
   const [deliveryEstimatedTime, setDeliveryEstimatedTime] = useState<string | null>(null);
   const { calculate: calculateFreight } = useFreight();
   const attemptedEstimateForOrderRef = useRef<string | null>(null);
@@ -113,6 +117,9 @@ export default function OrderSuccessPage() {
         }
       } catch (err: any) {
         if (isMounted) {
+          if (isOrderLinkExpiredError(err)) {
+            setExpired({ orderNumber: expiredOrderNumber(err) });
+          }
           setError("Não foi possível carregar as informações do pedido.");
         }
       } finally {
@@ -422,6 +429,10 @@ export default function OrderSuccessPage() {
         <p className="mt-4 text-sm font-medium text-muted-foreground">Carregando informações do pedido...</p>
       </div>
     );
+  }
+
+  if (expired) {
+    return <OrderLinkExpired orderNumber={expired.orderNumber} />;
   }
 
   if (error || !order) {

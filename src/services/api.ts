@@ -81,6 +81,25 @@ export function getApiHeaders(additionalHeaders: Record<string, string> = {}): R
   };
 }
 
+/**
+ * Erro da API com o status HTTP e, quando vier, o `code` e o `orderNumber` do corpo
+ * (ex.: 410 "link do pedido expirado").
+ */
+async function toApiError(response: Response): Promise<Error & { status: number; code?: string; orderNumber?: number | null }> {
+  let message = "Erro na requisição";
+  let code: string | undefined;
+  let orderNumber: number | null | undefined;
+  try {
+    const data = await response.json();
+    message = data?.message || message;
+    code = typeof data?.code === "string" ? data.code : undefined;
+    orderNumber = typeof data?.orderNumber === "number" ? data.orderNumber : undefined;
+  } catch {
+    // corpo sem JSON
+  }
+  return Object.assign(new Error(message), { status: response.status, code, orderNumber });
+}
+
 export const api = {
   async post<T>(endpoint: string, body: any): Promise<T> {
     const response = await fetch(`${getApiBaseUrl()}${endpoint}`, {
@@ -90,14 +109,7 @@ export const api = {
     });
 
     if (!response.ok) {
-      let errorMessage = "Erro na requisição";
-      try {
-        const errorData = await response.json();
-        errorMessage = errorData.message || errorMessage;
-      } catch (e) {
-        // ignore
-      }
-      throw new Error(errorMessage);
+      throw await toApiError(response);
     }
 
     return response.json() as Promise<T>;
@@ -110,14 +122,7 @@ export const api = {
     });
 
     if (!response.ok) {
-      let errorMessage = "Erro na requisição";
-      try {
-        const errorData = await response.json();
-        errorMessage = errorData.message || errorMessage;
-      } catch (e) {
-        // ignore
-      }
-      throw Object.assign(new Error(errorMessage), { status: response.status });
+      throw await toApiError(response);
     }
 
     return response.json() as Promise<T>;
