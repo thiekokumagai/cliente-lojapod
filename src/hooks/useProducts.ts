@@ -32,6 +32,23 @@ interface NewApiProduct {
   servesCount?: number | null;
   createdAt?: string;
   totalSold?: number;
+  /** Controle de estoque efetivo (padrão da loja + exceção do produto). false = vende sem limite. */
+  stockTracked?: boolean;
+}
+
+/**
+ * Estoque usado para produto sem controle de estoque: a loja não trava nem mostra esgotado,
+ * e o carrinho não limita a quantidade. O lojista tira o produto da vitrine desativando-o.
+ */
+export const UNLIMITED_STOCK = 99999;
+
+/** Produto sem controle de estoque: toda variação fica disponível, sem limite de quantidade. */
+function withEffectiveStock(product: NewApiProduct): NewApiProduct {
+  if (product.stockTracked !== false || !product.items) return product;
+  return {
+    ...product,
+    items: product.items.map((item) => ({ ...item, stock: UNLIMITED_STOCK })),
+  };
 }
 
 function buildImageUrl(path?: string) {
@@ -118,8 +135,9 @@ function buildVariationGroupsFromNewApi(
 }
 
 export function transformNewApiProduct(
-  raw: NewApiProduct,
+  apiProduct: NewApiProduct,
 ): Product & { isVisible?: boolean } {
+  const raw = withEffectiveStock(apiProduct);
   const variationGroups = buildVariationGroupsFromNewApi(raw);
   const variationGroup = variationGroups[0];
 
