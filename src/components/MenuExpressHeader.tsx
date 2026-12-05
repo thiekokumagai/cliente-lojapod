@@ -31,8 +31,16 @@ export default function MenuExpressHeader() {
   const showMinOrder = minOrderValue > 0;
 
   return (
-    <header className="w-full bg-background border-b border-border-subtle">
+    <>
+    {/*
+      Horário de atendimento fixo no topo, como no classic e no urban. Fica fora do <header> porque
+      sticky só gruda dentro do pai: dentro do cabeçalho (que rola) ele sumia junto.
+      A barra de categorias do Menu Express gruda logo abaixo (CategoriesSection, top-7).
+    */}
+    <div className="sticky top-0 z-40 w-full">
       <StoreHoursTopBar />
+    </div>
+    <header className="w-full bg-background border-b border-border-subtle">
       {/* Banner de Capa (se houver) */}
       {bannerUrl && (
         <div className="w-full md:h-64 overflow-hidden relative bg-muted">
@@ -205,5 +213,6 @@ export default function MenuExpressHeader() {
         </DialogContent>
       </Dialog>
     </header>
+    </>
   );
 }

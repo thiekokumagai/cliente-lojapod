@@ -20,9 +20,9 @@ export default function StoreHoursTopBar() {
 
   return (
     <>
-      <div className="w-full z-[50]">
+      <div className="w-full z-[50]" data-store-hours-bar>
         {isOpen ? (
-          <div className="bg-green-600 text-white text-[11px] sm:text-xs font-semibold py-1.5 px-4 text-center flex items-center justify-center gap-1.5 w-full shadow-xs">
+          <div className="bg-green-600 text-white h-7 text-[11px] leading-4 sm:text-xs font-semibold px-4 text-center flex items-center justify-center gap-1.5 w-full shadow-xs">
             <Clock className="h-3.5 w-3.5 shrink-0 text-white" />
             <span className="truncate">
               A loja está aberta. {closingTimeStr ? `Atendendo até às ${closingTimeStr}!` : 'Recebendo pedidos normalmente!'}
@@ -36,7 +36,7 @@ export default function StoreHoursTopBar() {
             </button>
           </div>
         ) : (
-          <div className="bg-red-500 text-white text-[11px] sm:text-xs font-semibold py-1.5 px-4 text-center flex items-center justify-center gap-1.5 w-full shadow-xs">
+          <div className="bg-red-500 text-white h-7 text-[11px] leading-4 sm:text-xs font-semibold px-4 text-center flex items-center justify-center gap-1.5 w-full shadow-xs">
             <AlertCircle className="h-3.5 w-3.5 shrink-0 text-white" />
             <span className="truncate">
               A loja está fechada. {nextOpenDateStr ? `Reabre ${nextOpenDateStr.toLowerCase()}.` : 'Pedidos no próximo horário útil.'}

@@ -78,9 +78,12 @@ const CategoriesSection = () => {
           window.scrollTo({ top: 0, behavior: "smooth" });
           return;
         }
-        // No Menu Express a barra de categorias é sticky: desconta a altura dela
+        // No Menu Express a barra de horário e a de categorias ficam fixas: desconta as duas
         const stickyOffset =
-          settings?.templateId === "menu-express" ? sectionRef.current?.offsetHeight ?? 0 : 0;
+          settings?.templateId === "menu-express"
+            ? (sectionRef.current?.offsetHeight ?? 0) +
+              ((document.querySelector("[data-store-hours-bar]") as HTMLElement | null)?.offsetHeight ?? 0)
+            : 0;
         const top = target.getBoundingClientRect().top + window.scrollY - stickyOffset;
         window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
       });
@@ -107,7 +110,8 @@ const CategoriesSection = () => {
         // sticky mantém o elemento no fluxo: ao chegar no topo ele apenas "gruda",
         // sem salto de layout nem animação (efeito sutil).
         isMenuExpress
-          ? "sticky top-0 z-30 bg-background border-b border-border-subtle py-3"
+          ? // top-7: gruda logo abaixo da barra de horário (h-7), que também fica fixa
+          "sticky top-7 z-30 bg-background border-b border-border-subtle py-3"
           : "pb-10 md:pb-14",
         !isMenuExpress && (hasBanner ? "pt-6 sm:pt-8 md:pt-10" : "pt-4 sm:pt-6 md:pt-8")
       )}
