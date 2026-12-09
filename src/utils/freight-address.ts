@@ -14,11 +14,19 @@ export interface FreightAddressInput {
   fullText?: string;
   complement?: string;
   complemento?: string;
+  cep?: string;
 }
+
+/** Valores que a loja grava quando o cliente não informou (não ajudam o Google a achar o endereço). */
+const PLACEHOLDER_NEIGHBORHOOD = new Set(["local"]);
 
 /**
  * Normaliza o endereço de destino para envio à API do Google Maps (computeRoutes).
  * Remove complementos/referências, trata números "s/n", evita duplicação de número na rua.
+ * Com número não manda o bairro: o bairro do autocompletar costuma estar errado em avenidas longas
+ * (Av. Pres. Ernesto Geisel 5387 vinha como "Centro" e o Google media menos de 4 km em vez de 6,1 km).
+ * Sem número, o CEP (quando válido) ou o bairro ajudam a achar o trecho da rua.
+ * Mesma regra de `api-lojapod/src/modules/orders/domain/utils/freight-address.ts`.
  */
 export function formatFreightDestinationAddress(
   address: FreightAddressInput | string | null | undefined
@@ -40,19 +48,31 @@ export function formatFreightDestinationAddress(
   if (rawStreet) {
     let street = cleanStreetName(rawStreet);
 
-    if (isValidNumber(rawNum)) {
+    const hasNumber = isValidNumber(rawNum);
+    if (hasNumber) {
       const numAtEndRegex = new RegExp(`(?:,\\s*|\\s+)(?:n[ºo]?\\s*)?${escapeRegExp(rawNum)}$`, "i");
       if (!numAtEndRegex.test(street)) {
         street = `${street}, ${rawNum}`;
       }
     }
 
-    if (secondaryText) {
+    // Só o texto do autocompletar, sem cidade/UF separadas: é o que dá para mandar
+    if (secondaryText && !city && !state) {
       const parts = [street, secondaryText].filter(Boolean);
       return cleanAddressString(parts.join(", "));
     }
 
-    const parts = [street, neighborhood, city, state].filter(Boolean);
+    let locator = "";
+    if (!hasNumber) {
+      const cep = (address.cep || "").replace(/\D/g, "");
+      if (cep.length === 8 && !/^0+$/.test(cep)) {
+        locator = `CEP ${cep.slice(0, 5)}-${cep.slice(5)}`;
+      } else if (!PLACEHOLDER_NEIGHBORHOOD.has(neighborhood.toLowerCase())) {
+        locator = neighborhood;
+      }
+    }
+
+    const parts = [street, locator, city, state].filter(Boolean);
     return cleanAddressString(parts.join(", "));
   }
 

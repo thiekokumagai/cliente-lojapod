@@ -140,14 +140,20 @@ const COMPUTE_CASES: Array<{
 ];
 
 const DESTINATION_CASES: Array<[Record<string, string>, string]> = [
-  [{ street: 'Rua Goiânia, 2386', number: '2386', neighborhood: 'Vila Birigui', city: 'Rondonópolis', state: 'MT' }, 'Rua Goiânia, 2386, Vila Birigui, Rondonópolis, MT'],
-  [{ street: 'Rua Goiânia', number: '2386', neighborhood: 'Vila Birigui', city: 'Rondonópolis', state: 'MT' }, 'Rua Goiânia, 2386, Vila Birigui, Rondonópolis, MT'],
+  [{ street: 'Rua Goiânia, 2386', number: '2386', neighborhood: 'Vila Birigui', city: 'Rondonópolis', state: 'MT' }, 'Rua Goiânia, 2386, Rondonópolis, MT'],
+  [{ street: 'Rua Goiânia', number: '2386', neighborhood: 'Vila Birigui', city: 'Rondonópolis', state: 'MT' }, 'Rua Goiânia, 2386, Rondonópolis, MT'],
   [{ street: 'Av. Afonso Pena', number: 'S/N', neighborhood: 'Centro', city: 'Campo Grande', state: 'MS' }, 'Av. Afonso Pena, Centro, Campo Grande, MS'],
   [{ street: 'Rua X, s/n', number: '', neighborhood: 'Centro', city: 'Campo Grande', state: 'MS' }, 'Rua X, Centro, Campo Grande, MS'],
   [{ street: 'Rua A', number: '0', neighborhood: 'Bairro', city: 'Cidade', state: 'MS' }, 'Rua A, Bairro, Cidade, MS'],
-  [{ street: 'Rua A', number: '10', neighborhood: 'Bairro', city: '', state: 'MS' }, 'Rua A, 10, Bairro, MS'],
+  [{ street: 'Rua A', number: '10', neighborhood: 'Bairro', city: '', state: 'MS' }, 'Rua A, 10, MS'],
   [{ street: '  Rua B  ', number: ' 5 ', neighborhood: '', city: 'Cidade', state: 'MS' }, 'Rua B, 5, Cidade, MS'],
   [{ street: '', number: '5', neighborhood: 'Bairro', city: 'Cidade', state: 'MS' }, ''],
+  // bairro errado do autocompletar ("Centro") levava o Google para perto da loja: com número, o bairro não vai
+  [{ street: 'Avenida Presidente Ernesto Geisel', number: '5387', neighborhood: 'Centro', city: 'Campo Grande', state: 'MS', cep: '79002-000' }, 'Avenida Presidente Ernesto Geisel, 5387, Campo Grande, MS'],
+  // sem número: o CEP válido acha o trecho da rua melhor que o bairro
+  [{ street: 'Rua X', number: 'S/N', neighborhood: 'Centro', city: 'Campo Grande', state: 'MS', cep: '79060050' }, 'Rua X, CEP 79060-050, Campo Grande, MS'],
+  // sem número, CEP vazio (00000-000) e bairro "Local" (valores padrão da loja): só rua e cidade
+  [{ street: 'Rua X', number: 'S/N', neighborhood: 'Local', city: 'Campo Grande', state: 'MS', cep: '00000-000' }, 'Rua X, Campo Grande, MS'],
 ];
 
 const ORIGIN_CASES: Array<[Record<string, string>, string]> = [

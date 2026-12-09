@@ -65,6 +65,7 @@ const ProductFreightCalculator = ({
         bairro: viaCepData.bairro,
         cidade: viaCepData.localidade,
         uf: viaCepData.uf,
+        cep: cleanCep,
       });
 
       const { data, error } = await api.post<any>("/store/settings/calculate-freight", {

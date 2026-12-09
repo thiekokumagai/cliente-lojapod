@@ -146,6 +146,20 @@ const parseCurrencyInput = (value: string) => {
   return Number.isFinite(parsed) ? parsed : 0;
 };
 
+/**
+ * Destino do frete com os mesmos campos que o pedido grava (rua, número, bairro, cidade, UF, CEP).
+ * O servidor confere o frete com esses campos; se o navegador medisse com outro texto, o valor divergiria.
+ */
+const freightDestinationFor = (addr: StructuredAddress, searchCity?: string | null) =>
+  formatFreightDestinationAddress({
+    street: addr.mainText || "",
+    number: addr.number || "S/N",
+    neighborhood: addr.secondaryText?.split(",")[0] || "Local",
+    city: addr.city || searchCity || "Campo Grande",
+    state: addr.state || "MS",
+    cep: addr.cep || "00000-000",
+  });
+
 type PaymentMethod = "PIX" | "Cartão de Débito" | "Cartão de Crédito" | "Cartão de Crédito Online" | "Dinheiro" | "Vale refeição" | "Vale alimentação";
 type CheckoutStep = "cart" | "delivery" | "payment" | "confirmation";
 type CreditMode = "avista" | "parcelado";
@@ -478,7 +492,7 @@ const CartSidebar = () => {
         const parsed = JSON.parse(storedAddress) as StructuredAddress;
         setStructuredAddress(parsed);
 
-        const fullDest = formatFreightDestinationAddress(parsed);
+        const fullDest = freightDestinationFor(parsed, storeSettings?.searchCity);
         calculate(fullDest, effectiveTotalPrice).then((result) => {
           if (!result) return;
           if (result.error) {
@@ -961,7 +975,7 @@ const CartSidebar = () => {
       setDeliveryError("");
 
       try {
-        const fullDest = formatFreightDestinationAddress(addr);
+        const fullDest = freightDestinationFor(addr, storeSettings?.searchCity);
         const result = await calculate(fullDest, effectiveTotalPrice);
 
         if (result.error) {
@@ -985,7 +999,7 @@ const CartSidebar = () => {
         setIsCalculatingFee(false);
       }
     },
-    [calculate]
+    [calculate, storeSettings?.searchCity]
   );
 
   const hasSelectedPaymentMethod = paymentMethod !== null;
