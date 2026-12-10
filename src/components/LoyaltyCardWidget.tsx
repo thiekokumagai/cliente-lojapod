@@ -141,9 +141,9 @@ export default function LoyaltyCardWidget({
     const inviteBenefit = getLoyaltyBenefitText(program);
 
     return (
-      <div className="rounded-2xl border border-primary/20 bg-primary/5 p-3.5 text-xs text-foreground flex items-center justify-between gap-3">
+      <div className="rounded-2xl border border-green-600/20 bg-green-600/5 p-3.5 text-xs text-foreground flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shrink-0 shadow-xs">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-green-600 text-white shrink-0 shadow-xs">
             {program.type === "CASHBACK" ? (
               <Percent className="h-5 w-5" />
             ) : program.type === "POINTS_DISCOUNT" ? (
@@ -155,7 +155,7 @@ export default function LoyaltyCardWidget({
             )}
           </div>
           <div>
-            <span className="font-bold block text-primary">
+            <span className="font-bold block text-green-700">
               {getLoyaltyProgramTitle(program)}
             </span>
             <span className="text-muted-foreground text-[11px] block mt-0.5">
@@ -188,7 +188,7 @@ export default function LoyaltyCardWidget({
   const validityDateStr = formatValidity(card?.expiresAt);
 
   return (
-    <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 via-background to-primary/10 p-3.5 shadow-xs transition-all">
+    <div className="rounded-2xl border border-green-600/20 bg-gradient-to-br from-green-600/5 via-background to-green-600/10 p-3.5 shadow-xs transition-all">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <div
@@ -240,13 +240,13 @@ export default function LoyaltyCardWidget({
                     {currentTier.discountPercent}% OFF Ativo!
                   </span>
                 ) : (
-                  <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary">
+                  <span className="rounded-md bg-green-600/10 px-1.5 py-0.5 text-[10px] font-bold text-green-700">
                     {currentStamps} {currentStamps === 1 ? "pedido" : "pedidos"} feitos
                   </span>
                 )
               ) : progType === "HYBRID" ? (
                 <div className="flex items-center gap-1">
-                  <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary">
+                  <span className="rounded-md bg-green-600/10 px-1.5 py-0.5 text-[10px] font-bold text-green-700">
                     {currentStamps} de {maxStamps} selos
                   </span>
                   <span className="rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-bold text-amber-600">
@@ -258,7 +258,7 @@ export default function LoyaltyCardWidget({
                   Prêmio Disponível!
                 </span>
               ) : (
-                <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary">
+                <span className="rounded-md bg-green-600/10 px-1.5 py-0.5 text-[10px] font-bold text-green-700">
                   {currentStamps} de {maxStamps} selos
                 </span>
               )}
@@ -301,7 +301,7 @@ export default function LoyaltyCardWidget({
         <button
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
-          className="text-xs font-semibold text-primary hover:underline flex items-center gap-0.5 shrink-0 ml-1"
+          className="text-xs font-semibold text-green-700 hover:underline flex items-center gap-0.5 shrink-0 ml-1"
         >
           {isExpanded ? "Ocultar" : "Detalhes"}
           <ChevronRight

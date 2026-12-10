@@ -2,8 +2,6 @@ import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, DollarSign, Gift, Percent } from "lucide-react";
 import { storeLoyaltyService } from "@/services/loyalty";
-import { useStoreSettings } from "@/hooks/useStoreSettings";
-import { prefersDarkText } from "@/utils/color";
 import { getLoyaltyHeadline, getLoyaltyProgramRules, getLoyaltySummary } from "@/utils/loyalty";
 
 interface LoyaltyProgramBannerProps {
@@ -15,9 +13,8 @@ interface LoyaltyProgramBannerProps {
  * Não consulta nem mostra dados do cliente (a consulta vai sem telefone e a API devolve
  * só o programa). Selos, pontos e saldo do cliente ficam no LoyaltyCardWidget do carrinho.
  *
- * Faixa compacta na cor da loja (--primary): título e resumo de uma linha cada;
- * as regras completas abrem em "Ver regras". Como --primary-foreground é sempre branco,
- * o texto troca para escuro quando a cor da loja é clara.
+ * Faixa compacta no mesmo verde da barra "A loja está aberta" (bg-green-600, texto branco):
+ * título e resumo de uma linha cada; as regras completas abrem em "Regras".
  */
 export default function LoyaltyProgramBanner({ className = "" }: LoyaltyProgramBannerProps) {
   const [open, setOpen] = useState(false);
@@ -28,7 +25,6 @@ export default function LoyaltyProgramBanner({ className = "" }: LoyaltyProgramB
     staleTime: 1000 * 60 * 2,
     retry: false,
   });
-  const { data: settings } = useStoreSettings();
 
   const program = data?.program;
   if (!program || !program.isActive) return null;
@@ -40,16 +36,13 @@ export default function LoyaltyProgramBanner({ className = "" }: LoyaltyProgramB
       ? DollarSign
       : Gift;
   const rules = getLoyaltyProgramRules(program);
-  const dark = prefersDarkText(settings?.primaryColor);
-  const tone = dark
-    ? { text: "text-slate-900", muted: "text-slate-900/70", soft: "bg-black/10", divider: "border-black/10" }
-    : { text: "text-primary-foreground", muted: "text-primary-foreground/80", soft: "bg-white/20", divider: "border-white/20" };
+  const tone = { text: "text-white", muted: "text-white/80", soft: "bg-white/20", divider: "border-white/20" };
 
   return (
     <div className={className}>
       <section
         aria-label="Programa de fidelidade da loja"
-        className={`rounded-2xl bg-primary px-3 py-2.5 shadow-sm sm:px-4 ${tone.text}`}
+        className={`rounded-2xl bg-green-600 px-3 py-2.5 shadow-sm sm:px-4 ${tone.text}`}
       >
         <div className="flex items-center gap-3">
           <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${tone.soft}`}>
