@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect, type MutableRefObject } from "react";
+import { useRef, useState, useEffect } from "react";
 import SearchFilterButton from "@/components/SearchFilterButton";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
@@ -9,7 +9,6 @@ import {
   CATEGORY_GROUP_ATTR,
   findCategoryGroupElement,
   getMenuExpressStickyOffset,
-  getSiteHeaderHeight,
   pickActiveCategory,
   useCategoryScrollSpyEnabled,
 } from "@/hooks/useCategoryScrollSpy";
@@ -55,50 +54,24 @@ const CategoriesSection = () => {
 
   const sectionRef = useRef<HTMLDivElement>(null);
 
-  // --- Scroll-spy (Menu Express ou Clássico + admin ordenando por categoria) ---
-  const isMenuExpress = settings?.templateId === "menu-express";
+  // --- Scroll-spy (Menu Express + admin ordenando por categoria) ---
   const isScrollSpyMode = useCategoryScrollSpyEnabled();
-  // No Clássico a fila de círculos não é fixa: ao sair da tela, uma barra compacta fixa assume
-  const hasClassicStickyBar = isScrollSpyMode && !isMenuExpress;
   const [activeGroupKey, setActiveGroupKey] = useState<string | null>(null);
-  const [stickyBar, setStickyBar] = useState({ visible: false, top: 0 });
   const buttonRefs = useRef(new Map<string, HTMLButtonElement>());
-  const stickyBarRef = useRef<HTMLDivElement>(null);
-  const stickyScrollRef = useRef<HTMLDivElement>(null);
-  const stickyButtonRefs = useRef(new Map<string, HTMLButtonElement>());
-
-  /** Altura do que fica fixo no topo, para a categoria parar logo abaixo. */
-  const getStickyOffset = () =>
-    isMenuExpress
-      ? getMenuExpressStickyOffset(sectionRef.current)
-      : // A barra compacta conta mesmo escondida (visibility:hidden mantém a altura):
-        // depois do toque a página rola e ela aparece por cima do título.
-        getSiteHeaderHeight() + (stickyBarRef.current?.offsetHeight ?? 0);
   // Enquanto a página rola por causa de um toque, a categoria tocada fica fixa (evita "piscar")
   const scrollLockRef = useRef<{ key: string; timer: number } | null>(null);
 
   useEffect(() => {
     if (!isScrollSpyMode) {
       setActiveGroupKey(null);
-      setStickyBar({ visible: false, top: 0 });
       return;
     }
 
     let frame = 0;
-    const updateStickyBar = () => {
-      if (isMenuExpress) return;
-      const headerHeight = getSiteHeaderHeight();
-      const sectionBottom = sectionRef.current?.getBoundingClientRect().bottom ?? Infinity;
-      const visible = sectionBottom <= headerHeight;
-      setStickyBar((prev) =>
-        prev.visible === visible && prev.top === headerHeight ? prev : { visible, top: headerHeight },
-      );
-    };
     const update = () => {
       frame = 0;
-      updateStickyBar();
       if (scrollLockRef.current) return;
-      const offset = getStickyOffset();
+      const offset = getMenuExpressStickyOffset(sectionRef.current);
       const groups = Array.from(document.querySelectorAll<HTMLElement>(`[${CATEGORY_GROUP_ATTR}]`)).map((el) => ({
         key: el.getAttribute(CATEGORY_GROUP_ATTR) || "",
         top: el.getBoundingClientRect().top,
@@ -127,32 +100,26 @@ const CategoriesSection = () => {
       if (scrollLockRef.current) window.clearTimeout(scrollLockRef.current.timer);
       scrollLockRef.current = null;
     };
-    // getStickyOffset só depende de isMenuExpress e de refs
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isScrollSpyMode, isMenuExpress]);
+  }, [isScrollSpyMode]);
 
-  // Centraliza o botão ativo nas barras horizontais (sem mexer na rolagem vertical da página)
+  // Centraliza o botão ativo na barra horizontal (sem mexer na rolagem vertical da página)
   useEffect(() => {
     if (!activeGroupKey) return;
-    const pairs: Array<[HTMLDivElement | null, HTMLButtonElement | undefined]> = [
-      [scrollRef.current, buttonRefs.current.get(activeGroupKey)],
-      [stickyScrollRef.current, stickyButtonRefs.current.get(activeGroupKey)],
-    ];
-    for (const [container, button] of pairs) {
-      if (!container || !button) continue;
-      // Posição medida na tela (não depende de qual elemento é o offsetParent do botão)
-      const containerRect = container.getBoundingClientRect();
-      const buttonRect = button.getBoundingClientRect();
-      const left =
-        container.scrollLeft + (buttonRect.left - containerRect.left) - (container.clientWidth - buttonRect.width) / 2;
-      container.scrollTo({
-        left: Math.max(0, left),
-        // Durante a rolagem vertical causada por um toque, move a barra sem animação:
-        // dois scrolls suaves ao mesmo tempo podem fazer o navegador cancelar o da página.
-        behavior: scrollLockRef.current ? "instant" : "smooth",
-      });
-    }
-  }, [activeGroupKey, stickyBar.visible]);
+    const container = scrollRef.current;
+    const button = buttonRefs.current.get(activeGroupKey);
+    if (!container || !button) return;
+    // Posição medida na tela (não depende de qual elemento é o offsetParent do botão)
+    const containerRect = container.getBoundingClientRect();
+    const buttonRect = button.getBoundingClientRect();
+    const left =
+      container.scrollLeft + (buttonRect.left - containerRect.left) - (container.clientWidth - buttonRect.width) / 2;
+    container.scrollTo({
+      left: Math.max(0, left),
+      // Durante a rolagem vertical causada por um toque, move a barra sem animação:
+      // dois scrolls suaves ao mesmo tempo podem fazer o navegador cancelar o da página.
+      behavior: scrollLockRef.current ? "instant" : "smooth",
+    });
+  }, [activeGroupKey]);
 
   const scrollToCategoryGroup = (key: string) => {
     const target = findCategoryGroupElement(key);
@@ -167,7 +134,7 @@ const CategoriesSection = () => {
       }, PROGRAMMATIC_SCROLL_LOCK_MS),
     };
     setActiveGroupKey(key);
-    const top = target.getBoundingClientRect().top + window.scrollY - getStickyOffset();
+    const top = target.getBoundingClientRect().top + window.scrollY - getMenuExpressStickyOffset(sectionRef.current);
     window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
   };
 
@@ -233,34 +200,7 @@ const CategoriesSection = () => {
     });
   };
 
-  /** Pílula de categoria (barra do Menu Express e barra compacta do Clássico). */
-  const renderCategoryPill = (
-    cat: (typeof categories)[number],
-    refs: MutableRefObject<Map<string, HTMLButtonElement>>,
-  ) => {
-    const groupKey = cat.id || cat.name;
-    const isActive = isScrollSpyMode ? activeGroupKey === groupKey : selectedCategory === cat.name;
-    return (
-      <button
-        key={cat.name}
-        ref={(el) => {
-          if (el) refs.current.set(groupKey, el);
-          else refs.current.delete(groupKey);
-        }}
-        type="button"
-        aria-current={isScrollSpyMode && isActive ? "true" : undefined}
-        onClick={() => handleCategoryChange(cat.name, cat.id, isActive)}
-        className={cn(
-          "px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all border shrink-0",
-          isActive
-            ? "bg-primary text-primary-foreground border-primary shadow-sm"
-            : "bg-muted/80 text-muted-foreground border-border hover:bg-muted"
-        )}
-      >
-        {cat.name}
-      </button>
-    );
-  };
+  const isMenuExpress = settings?.templateId === "menu-express";
 
   return (
     <section
@@ -377,17 +317,33 @@ const CategoriesSection = () => {
                   const groupKey = cat.id || cat.name;
                   const isActive = isScrollSpyMode ? activeGroupKey === groupKey : selectedCategory === cat.name;
 
-                  if (isMenuExpress) return renderCategoryPill(cat, buttonRefs);
+                  if (isMenuExpress) {
+                    return (
+                      <button
+                        key={cat.name}
+                        ref={(el) => {
+                          if (el) buttonRefs.current.set(groupKey, el);
+                          else buttonRefs.current.delete(groupKey);
+                        }}
+                        type="button"
+                        aria-current={isScrollSpyMode && isActive ? "true" : undefined}
+                        onClick={() => handleCategoryChange(cat.name, cat.id, isActive)}
+                        className={cn(
+                          "px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all border shrink-0",
+                          isActive
+                            ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                            : "bg-muted/80 text-muted-foreground border-border hover:bg-muted"
+                        )}
+                      >
+                        {cat.name}
+                      </button>
+                    );
+                  }
 
                   return (
                     <button
                       key={cat.name}
-                      ref={(el) => {
-                        if (el) buttonRefs.current.set(groupKey, el);
-                        else buttonRefs.current.delete(groupKey);
-                      }}
                       type="button"
-                      aria-current={isScrollSpyMode && isActive ? "true" : undefined}
                       onClick={() => handleCategoryChange(cat.name, cat.id, isActive)}
                       className="flex w-[88px] shrink-0 flex-col items-center gap-2 md:w-[104px]"
                     >
@@ -423,27 +379,6 @@ const CategoriesSection = () => {
           </div>
         </div>
       </div>
-
-      {/* Clássico: barra compacta fixa logo abaixo do cabeçalho, só depois que os círculos saem da tela.
-          Fica sempre montada (invisible) para a altura entrar no cálculo da rolagem. */}
-      {hasClassicStickyBar && categories.length > 0 && (
-        <div
-          ref={stickyBarRef}
-          data-testid="classic-category-sticky-bar"
-          aria-hidden={!stickyBar.visible}
-          style={{ top: stickyBar.top }}
-          className={cn(
-            "fixed inset-x-0 z-30 border-b border-border-subtle bg-background/95 py-2 shadow-sm backdrop-blur-md transition-all duration-200",
-            stickyBar.visible ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
-          )}
-        >
-          <div ref={stickyScrollRef} className="scrollbar-none mx-auto max-w-7xl overflow-x-auto px-4 md:px-8">
-            <div className="flex min-w-max gap-2 px-1">
-              {categories.map((cat) => renderCategoryPill(cat, stickyButtonRefs))}
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 };
