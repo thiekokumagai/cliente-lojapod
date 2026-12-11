@@ -872,6 +872,44 @@ const CartSidebar = () => {
     return formatPrice(deliveryFee);
   };
 
+  // Valores separados na etapa Entrega (mesma conta do Resumo, antes dos ajustes da forma de pagamento)
+  const renderDeliveryStepBreakdown = () => (
+    <div className="space-y-1.5 text-sm" data-testid="delivery-step-summary">
+      {savedCouponCode && couponDiscountAmount > 0 && (
+        <div className="flex justify-between text-primary">
+          <span>Cupom ({savedCouponCode})</span>
+          <span className="font-medium">-{formatPrice(couponDiscountAmount)}</span>
+        </div>
+      )}
+      {loyaltyDiscount > 0 && (
+        <div className="flex justify-between text-emerald-600 font-bold">
+          <span>Fidelidade</span>
+          <span className="font-medium">-{formatPrice(loyaltyDiscount)}</span>
+        </div>
+      )}
+      {referralDiscountAmount > 0 && (
+        <div className="flex justify-between text-emerald-600 font-bold">
+          <span>Indicação ({appliedReferralCode})</span>
+          <span className="font-medium">-{formatPrice(referralDiscountAmount)}</span>
+        </div>
+      )}
+      {referralCreditAmount > 0 && (
+        <div className="flex justify-between text-emerald-600 font-bold">
+          <span>Saldo Indique e Ganhe</span>
+          <span className="font-medium">-{formatPrice(referralCreditAmount)}</span>
+        </div>
+      )}
+      <div className="flex justify-between">
+        <span className="text-muted-foreground">Subtotal</span>
+        <span className="font-medium text-foreground">{formatPrice(effectiveTotalPrice)}</span>
+      </div>
+      <div className="flex justify-between">
+        <span className="text-muted-foreground">Entrega</span>
+        <span className="font-medium text-foreground">{getDeliveryFeeDisplay()}</span>
+      </div>
+    </div>
+  );
+
   const pixDiscountBase = Math.min(nonPromoItemsTotal, totalAfterCoupon);
   const pixDiscount = useMemo(() => pixDiscountBase * (pixDiscountPercent / 100), [pixDiscountBase, pixDiscountPercent]);
   const totalWithPixDiscount = useMemo(() => totalAfterCoupon - pixDiscount, [totalAfterCoupon, pixDiscount]);
@@ -2362,11 +2400,12 @@ const CartSidebar = () => {
                         <p className="text-sm font-semibold text-destructive">{deliveryError}</p>
                       ) : (
                         <>
-                          <div className="flex items-center justify-between text-base">
+                          {renderDeliveryStepBreakdown()}
+                          <div className="mt-2 flex items-center justify-between border-t border-border pt-2 text-base">
                             <span className="font-medium text-muted-foreground">
                               {deliveryFee === null ? "Total (taxa a combinar)" : "Total com entrega"}
                             </span>
-                            <span className="text-lg font-bold text-primary">{formatPrice(effectiveTotalPrice + effectiveDeliveryFee)}</span>
+                            <span className="text-lg font-bold text-primary">{formatPrice(totalAfterCoupon + effectiveDeliveryFee)}</span>
                           </div>
                           {deliveryEstimatedTime && (
                             <div className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-primary/10 px-3 py-2 text-primary">
@@ -2377,10 +2416,13 @@ const CartSidebar = () => {
                         </>
                       )
                     ) : (
-                      <div className="flex items-center justify-between text-base">
-                        <span className="font-medium text-muted-foreground">Total a pagar</span>
-                        <span className="text-lg font-bold text-primary">{formatPrice(effectiveTotalPrice)}</span>
-                      </div>
+                      <>
+                        {renderDeliveryStepBreakdown()}
+                        <div className="mt-2 flex items-center justify-between border-t border-border pt-2 text-base">
+                          <span className="font-medium text-muted-foreground">Total a pagar</span>
+                          <span className="text-lg font-bold text-primary">{formatPrice(totalAfterCoupon)}</span>
+                        </div>
+                      </>
                     )}
                   </div>
                 </div>
