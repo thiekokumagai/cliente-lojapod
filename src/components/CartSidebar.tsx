@@ -875,6 +875,10 @@ const CartSidebar = () => {
   // Valores separados na etapa Entrega (mesma conta do Resumo, antes dos ajustes da forma de pagamento)
   const renderDeliveryStepBreakdown = () => (
     <div className="space-y-1.5 text-sm" data-testid="delivery-step-summary">
+      <div className="flex justify-between">
+        <span className="text-muted-foreground">Subtotal</span>
+        <span className="font-medium text-foreground">{formatPrice(effectiveTotalPrice)}</span>
+      </div>
       {savedCouponCode && couponDiscountAmount > 0 && (
         <div className="flex justify-between text-primary">
           <span>Cupom ({savedCouponCode})</span>
@@ -899,10 +903,6 @@ const CartSidebar = () => {
           <span className="font-medium">-{formatPrice(referralCreditAmount)}</span>
         </div>
       )}
-      <div className="flex justify-between">
-        <span className="text-muted-foreground">Subtotal</span>
-        <span className="font-medium text-foreground">{formatPrice(effectiveTotalPrice)}</span>
-      </div>
       <div className="flex justify-between">
         <span className="text-muted-foreground">Entrega</span>
         <span className="font-medium text-foreground">{getDeliveryFeeDisplay()}</span>
@@ -2657,6 +2657,10 @@ const CartSidebar = () => {
                   <div className="rounded-3xl bg-card p-4 text-sm shadow-sm">
                     <h3 className="mb-3 text-sm font-semibold text-foreground">Resumo</h3>
                     <div className="space-y-2">
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Subtotal</span>
+                        <span className="font-medium text-foreground">{formatPrice(effectiveTotalPrice)}</span>
+                      </div>
                       {savedCouponCode && (
                         <div className="flex justify-between text-primary">
                           <span>Cupom ({savedCouponCode})</span>
@@ -2683,10 +2687,6 @@ const CartSidebar = () => {
                           <span className="font-medium">-{formatPrice(referralCreditAmount)}</span>
                         </div>
                       )}
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Subtotal</span>
-                        <span className="font-medium text-foreground">{formatPrice(effectiveTotalPrice)}</span>
-                      </div>
                       {paymentMethod === "PIX" && pixDiscount > 0 && (
                         <div className="flex justify-between text-primary">
                           <span>Desconto Pix</span>
@@ -2958,6 +2958,10 @@ const CartSidebar = () => {
                           </span>
                         </div>
                       )}
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Subtotal</span>
+                        <span className="font-medium text-foreground">{formatPrice(effectiveTotalPrice)}</span>
+                      </div>
                       {savedCouponCode && (
                         <div className="flex justify-between text-primary">
                           <span>Cupom ({savedCouponCode})</span>
@@ -2990,10 +2994,6 @@ const CartSidebar = () => {
                           <span className="font-medium">-{formatPrice(referralCreditAmount)}</span>
                         </div>
                       )}
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Subtotal</span>
-                        <span className="font-medium text-foreground">{formatPrice(effectiveTotalPrice)}</span>
-                      </div>
                       {paymentMethod === "PIX" && pixDiscount > 0 && (
                         <div className="flex justify-between text-primary">
                           <span>Desconto Pix</span>
@@ -3375,20 +3375,6 @@ const CartSidebar = () => {
                     </div>
                   )}
 
-                  <div className="mt-1 flex items-center justify-between gap-4">
-                    <span>Frete</span>
-                    <span className="font-semibold text-foreground">
-                      {checkoutDeliveryFee === null ? "A combinar" : (checkoutDeliveryFee === 0 || couponData?.type === 'FREE_SHIPPING' ? "Grátis" : formatPrice(checkoutDeliveryFee))}
-                    </span>
-                  </div>
-
-                  {checkoutPaymentMethod === "PIX" && checkoutPixDiscount > 0 && (
-                    <div className="mt-1 flex items-center justify-between gap-4">
-                      <span>Desconto PIX</span>
-                      <span className="font-semibold">-{formatPrice(checkoutPixDiscount)}</span>
-                    </div>
-                  )}
-
                   {checkoutLoyaltyDiscount > 0 && (
                     <div className="mt-1 flex items-center justify-between gap-4 text-emerald-600">
                       <span>Fidelidade</span>
@@ -3411,6 +3397,20 @@ const CartSidebar = () => {
                       <span className="font-semibold">-{formatPrice(checkoutReferralCredit)}</span>
                     </div>
                   )}
+
+                  {checkoutPaymentMethod === "PIX" && checkoutPixDiscount > 0 && (
+                    <div className="mt-1 flex items-center justify-between gap-4">
+                      <span>Desconto PIX</span>
+                      <span className="font-semibold">-{formatPrice(checkoutPixDiscount)}</span>
+                    </div>
+                  )}
+
+                  <div className="mt-1 flex items-center justify-between gap-4">
+                    <span>Frete</span>
+                    <span className="font-semibold text-foreground">
+                      {checkoutDeliveryFee === null ? "A combinar" : (checkoutDeliveryFee === 0 || couponData?.type === 'FREE_SHIPPING' ? "Grátis" : formatPrice(checkoutDeliveryFee))}
+                    </span>
+                  </div>
 
                   <div className="mt-1 flex items-center justify-between gap-4 text-[16px] font-bold">
                     <span>Total pedido</span>

@@ -831,10 +831,6 @@ export default function OrderSuccessPage() {
                 <span>Subtotal</span>
                 <span>{formatPrice(Number(order.itemsTotal || 0))}</span>
               </div>
-              <div className="flex justify-between text-muted-foreground">
-                <span>Taxa de Entrega</span>
-                <span>{Number(order.freight) > 0 ? formatPrice(Number(order.freight)) : "Grátis"}</span>
-              </div>
               {Number(order.couponDiscount) > 0 && (
                 <div className="flex justify-between text-emerald-600 font-medium">
                   <span>Cupom{order.couponTitle ? ` (${order.couponTitle})` : ""}</span>
@@ -873,6 +869,10 @@ export default function OrderSuccessPage() {
                   <span>-{formatPrice(Number(order.referralCreditUsed))}</span>
                 </div>
               )}
+              <div className="flex justify-between text-muted-foreground">
+                <span>Taxa de Entrega</span>
+                <span>{Number(order.freight) > 0 ? formatPrice(Number(order.freight)) : "Grátis"}</span>
+              </div>
               <div className="flex justify-between text-sm font-bold text-foreground pt-1.5 border-t border-border/40">
                 <span>Total Pedido</span>
                 <span className="text-primary text-base">{formatPrice(Number(order.totalOrder || 0))}</span>
