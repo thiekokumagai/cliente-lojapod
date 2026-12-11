@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pickActiveCategory } from "./useCategoryScrollSpy";
+import { isCategoryScrollSpyTemplate, pickActiveCategory } from "./useCategoryScrollSpy";
 
 describe("pickActiveCategory (menu que acompanha a rolagem)", () => {
   const OFFSET = 120; // barra de horário + barra de categorias
@@ -23,5 +23,15 @@ describe("pickActiveCategory (menu que acompanha a rolagem)", () => {
 
   it("lista vazia não ativa nada", () => {
     expect(pickActiveCategory([], OFFSET)).toBeNull();
+  });
+});
+
+describe("isCategoryScrollSpyTemplate", () => {
+  it("vale para Menu Express e Clássico (inclusive sem tema definido), não para Urban/Podify", () => {
+    expect(isCategoryScrollSpyTemplate("menu-express")).toBe(true);
+    expect(isCategoryScrollSpyTemplate("classic")).toBe(true);
+    expect(isCategoryScrollSpyTemplate(undefined)).toBe(true);
+    expect(isCategoryScrollSpyTemplate("urban")).toBe(false);
+    expect(isCategoryScrollSpyTemplate("podify")).toBe(false);
   });
 });

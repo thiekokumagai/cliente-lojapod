@@ -51,7 +51,7 @@ const SiteHeader = () => {
 
   return (
     <>
-      <div className="sticky top-0 z-40 w-full border-b border-border-subtle bg-background/95 backdrop-blur-md md:hidden">
+      <div data-site-header className="sticky top-0 z-40 w-full border-b border-border-subtle bg-background/95 backdrop-blur-md md:hidden">
         {!isLoading && (
           isOpen ? (
             <div className="bg-green-600 text-white text-[10px] sm:text-xs font-semibold py-1.5 px-4 text-center flex items-center justify-center gap-1.5 w-full">
@@ -131,7 +131,7 @@ const SiteHeader = () => {
         </div>
       </div>
 
-      <header className="sticky top-0 z-50 hidden border-b border-border-subtle bg-background/95 backdrop-blur-md md:block flex flex-col">
+      <header data-site-header className="sticky top-0 z-50 hidden border-b border-border-subtle bg-background/95 backdrop-blur-md md:block flex flex-col">
         {!isLoading && (
           isOpen ? (
             <div className="bg-green-600 text-white text-xs font-semibold py-2 px-4 text-center flex items-center justify-center gap-2">
