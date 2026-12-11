@@ -5,7 +5,17 @@ import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
 import { useCategories } from "@/hooks/useProducts";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
+import {
+  CATEGORY_GROUP_ATTR,
+  findCategoryGroupElement,
+  getMenuExpressStickyOffset,
+  pickActiveCategory,
+  useCategoryScrollSpyEnabled,
+} from "@/hooks/useCategoryScrollSpy";
 import { cn } from "@/lib/utils";
+
+/** Tempo máximo de pausa do scroll-spy durante a rolagem causada por um toque. */
+const PROGRAMMATIC_SCROLL_LOCK_MS = 1000;
 
 const CategoriesSection = () => {
   const {
@@ -44,6 +54,90 @@ const CategoriesSection = () => {
 
   const sectionRef = useRef<HTMLDivElement>(null);
 
+  // --- Scroll-spy (Menu Express + admin ordenando por categoria) ---
+  const isScrollSpyMode = useCategoryScrollSpyEnabled();
+  const [activeGroupKey, setActiveGroupKey] = useState<string | null>(null);
+  const buttonRefs = useRef(new Map<string, HTMLButtonElement>());
+  // Enquanto a página rola por causa de um toque, a categoria tocada fica fixa (evita "piscar")
+  const scrollLockRef = useRef<{ key: string; timer: number } | null>(null);
+
+  useEffect(() => {
+    if (!isScrollSpyMode) {
+      setActiveGroupKey(null);
+      return;
+    }
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      if (scrollLockRef.current) return;
+      const offset = getMenuExpressStickyOffset(sectionRef.current);
+      const groups = Array.from(document.querySelectorAll<HTMLElement>(`[${CATEGORY_GROUP_ATTR}]`)).map((el) => ({
+        key: el.getAttribute(CATEGORY_GROUP_ATTR) || "",
+        top: el.getBoundingClientRect().top,
+      }));
+      setActiveGroupKey(pickActiveCategory(groups, offset));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const releaseLock = () => {
+      if (!scrollLockRef.current) return;
+      window.clearTimeout(scrollLockRef.current.timer);
+      scrollLockRef.current = null;
+      update();
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    window.addEventListener("scrollend", releaseLock);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("scrollend", releaseLock);
+      if (scrollLockRef.current) window.clearTimeout(scrollLockRef.current.timer);
+      scrollLockRef.current = null;
+    };
+  }, [isScrollSpyMode]);
+
+  // Centraliza o botão ativo na barra horizontal (sem mexer na rolagem vertical da página)
+  useEffect(() => {
+    if (!activeGroupKey) return;
+    const container = scrollRef.current;
+    const button = buttonRefs.current.get(activeGroupKey);
+    if (!container || !button) return;
+    // Posição medida na tela (não depende de qual elemento é o offsetParent do botão)
+    const containerRect = container.getBoundingClientRect();
+    const buttonRect = button.getBoundingClientRect();
+    const left =
+      container.scrollLeft + (buttonRect.left - containerRect.left) - (container.clientWidth - buttonRect.width) / 2;
+    container.scrollTo({
+      left: Math.max(0, left),
+      // Durante a rolagem vertical causada por um toque, move a barra sem animação:
+      // dois scrolls suaves ao mesmo tempo podem fazer o navegador cancelar o da página.
+      behavior: scrollLockRef.current ? "instant" : "smooth",
+    });
+  }, [activeGroupKey]);
+
+  const scrollToCategoryGroup = (key: string) => {
+    const target = findCategoryGroupElement(key);
+    if (!target) return;
+    if (scrollLockRef.current) window.clearTimeout(scrollLockRef.current.timer);
+    scrollLockRef.current = {
+      key,
+      // Fallback para navegadores sem o evento "scrollend"
+      timer: window.setTimeout(() => {
+        scrollLockRef.current = null;
+        window.dispatchEvent(new Event("scroll"));
+      }, PROGRAMMATIC_SCROLL_LOCK_MS),
+    };
+    setActiveGroupKey(key);
+    const top = target.getBoundingClientRect().top + window.scrollY - getMenuExpressStickyOffset(sectionRef.current);
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  };
+
   useEffect(() => {
     updateScrollState();
     const container = scrollRef.current;
@@ -58,6 +152,12 @@ const CategoriesSection = () => {
   }, [apiCategories]);
 
   const handleCategoryChange = (category: string, categoryId: string, isActive: boolean) => {
+    // Modo scroll-spy: o toque rola até a categoria, sem filtrar o cardápio
+    if (isScrollSpyMode) {
+      scrollToCategoryGroup(categoryId || category);
+      return;
+    }
+
     if (isActive) {
       setSelectedCategory(null);
     } else {
@@ -214,14 +314,19 @@ const CategoriesSection = () => {
                 )
               ) : (
                 categories.map((cat) => {
-                  const isActive = selectedCategory === cat.name;
-                  const isMenuExpress = settings?.templateId === "menu-express";
+                  const groupKey = cat.id || cat.name;
+                  const isActive = isScrollSpyMode ? activeGroupKey === groupKey : selectedCategory === cat.name;
 
                   if (isMenuExpress) {
                     return (
                       <button
                         key={cat.name}
+                        ref={(el) => {
+                          if (el) buttonRefs.current.set(groupKey, el);
+                          else buttonRefs.current.delete(groupKey);
+                        }}
                         type="button"
+                        aria-current={isScrollSpyMode && isActive ? "true" : undefined}
                         onClick={() => handleCategoryChange(cat.name, cat.id, isActive)}
                         className={cn(
                           "px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all border shrink-0",

@@ -8,6 +8,7 @@ import { useProducts, useCategories } from "@/hooks/useProducts";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
 import { matchesProductSearch } from "@/utils/search";
 import { sortProducts } from "@/utils/sortProducts";
+import { useCategoryScrollSpyEnabled } from "@/hooks/useCategoryScrollSpy";
 import { cn } from "@/lib/utils";
 import {
   Select,
@@ -34,6 +35,8 @@ const AllProductsSection = () => {
   const { data: apiCategories = [] } = useCategories();
   const isMenuExpress = settings?.templateId === "menu-express";
   const isUrban = settings?.templateId === "urban" || settings?.templateId === "podify";
+  // Menu que acompanha a rolagem (Menu Express + admin ordenando por categoria): precisa da lista inteira
+  const isScrollSpyMode = useCategoryScrollSpyEnabled();
   const normalizedSearch = searchTerm.trim().toLowerCase();
   const [visibleCount, setVisibleCount] = useState(() => {
     const saved = sessionStorage.getItem("store_visible_count");
@@ -137,7 +140,9 @@ const AllProductsSection = () => {
     }
   }, [selectedCategory, searchTerm, selectedNicotineStrength, defaultSort]);
 
-  const hasMore = visibleCount < sortedProducts.length;
+  // No modo scroll-spy mostra tudo de uma vez, para o toque conseguir pular até categorias do fim
+  const effectiveVisibleCount = isScrollSpyMode ? sortedProducts.length : visibleCount;
+  const hasMore = effectiveVisibleCount < sortedProducts.length;
 
   const loadMore = useCallback(() => {
     setVisibleCount((prev) => {
@@ -214,9 +219,9 @@ const AllProductsSection = () => {
 
         for (const group of groupsMap.values()) {
           if (group.products.length === 0) continue;
-          if (count >= visibleCount) break;
+          if (count >= effectiveVisibleCount) break;
 
-          const remaining = visibleCount - count;
+          const remaining = effectiveVisibleCount - count;
           const slicedProducts = group.products.slice(0, remaining);
           result.push({
             ...group,
@@ -229,7 +234,7 @@ const AllProductsSection = () => {
       })()
     : [];
 
-  const visible = sortedProducts.slice(0, visibleCount);
+  const visible = sortedProducts.slice(0, effectiveVisibleCount);
 
   return (
     <section id="produtos" className={isUrban ? "py-6 md:py-10" : "py-12 md:py-16"}>
@@ -273,6 +278,7 @@ const AllProductsSection = () => {
               <div
                 key={group.categoryName}
                 id={`categoria-${group.categoryName}`}
+                data-category-group={group.categoryId || group.categoryName}
                 className="scroll-mt-28 space-y-4"
               >
                 {/* Título da Categoria */}
