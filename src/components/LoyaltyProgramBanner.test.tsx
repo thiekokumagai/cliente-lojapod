@@ -93,16 +93,17 @@ describe("LoyaltyProgramBanner", () => {
     ]);
   });
 
-  it("usa o mesmo verde da barra 'loja aberta' (bg-green-600, texto branco), qualquer que seja a cor da loja", async () => {
+  it("card claro com ícone em círculo verde, qualquer que seja a cor da loja", async () => {
     for (const color of ["#dc2626", "#facc15"]) {
       mockSettings.primaryColor = color;
       vi.spyOn(storeLoyaltyService, "getCard").mockResolvedValue({ card: null, program: baseProgram });
       const { unmount } = renderBanner();
       const card = await screen.findByRole("region", { name: "Programa de fidelidade da loja" });
-      expect(card.className).toContain("bg-green-600");
-      expect(card.className).toContain("text-white");
+      expect(card.className).toContain("bg-card");
+      expect(card.className).toContain("border-border");
       expect(card.className).not.toContain("bg-primary");
-      expect(screen.getByRole("button", { name: /Regras/ }).className).toContain("bg-white/20");
+      expect(card.querySelector(".rounded-full.bg-green-600")).not.toBeNull();
+      expect(screen.getByRole("button", { name: /Regras/ }).className).not.toContain("bg-white/20");
       unmount();
     }
   });

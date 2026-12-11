@@ -15,6 +15,7 @@ import FeaturedSection from "@/components/FeaturedSection";
 import AllProductsSection from "@/components/AllProductsSection";
 import SiteFooter from "@/components/SiteFooter";
 import LoyaltyProgramBanner from "@/components/LoyaltyProgramBanner";
+import ReferralInviteBanner from "@/components/ReferralInviteBanner";
 import { useCart } from "@/contexts/CartContext";
 import ProductDetailsModal from "@/components/ProductDetailsModal";
 import { useStoreMobilePadding } from "@/hooks/use-store-mobile-padding";
@@ -228,7 +229,11 @@ const Index = () => {
                 </section>
               )}
 
-              <LoyaltyProgramBanner />
+              {/* Fidelidade e Indique e Ganhe: 2 colunas no computador, 1 no celular; items-start impede que as regras abertas estiquem o card vizinho; sozinho, o card ocupa a largura toda; e empty:hidden some com o bloco quando nenhum aparece. */}
+              <div className="flex flex-col gap-3 md:flex-row md:items-start md:[&>*]:min-w-0 md:[&>*]:flex-1 empty:hidden">
+                <LoyaltyProgramBanner />
+                <ReferralInviteBanner />
+              </div>
 
               <FeaturedSection />
               <PromotionsSection />
@@ -290,11 +295,15 @@ const Index = () => {
       )}
       {/* Margens negativas encostam a faixa nas seções vizinhas (Categorias pb-10 e Destaques py-8 my-4),
           que sobravam muito espaço em volta dela no tema Clássico. */}
-      <LoyaltyProgramBanner
-        className={`relative mx-auto max-w-7xl px-4 md:px-8 -mb-6 md:-mb-8 ${
-          isMenuExpress ? "mt-4" : "-mt-6 md:-mt-8"
+      {/* Fidelidade e Indique e Ganhe: 2 colunas no computador, 1 no celular; items-start impede que as regras abertas estiquem o card vizinho; sozinho, o card ocupa a largura toda; e empty:hidden some com o bloco quando nenhum aparece. */}
+      <div
+        className={`relative mx-auto max-w-7xl px-4 md:px-8 -mb-2 md:-mb-4 flex flex-col gap-3 md:flex-row md:items-start md:[&>*]:min-w-0 md:[&>*]:flex-1 empty:hidden ${
+          isMenuExpress ? "mt-6" : "-mt-6 md:-mt-8"
         }`}
-      />
+      >
+        <LoyaltyProgramBanner />
+        <ReferralInviteBanner />
+      </div>
       <FeaturedSection />
       <PromotionsSection />
       <AllProductsSection />

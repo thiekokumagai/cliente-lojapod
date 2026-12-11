@@ -13,8 +13,8 @@ interface LoyaltyProgramBannerProps {
  * Não consulta nem mostra dados do cliente (a consulta vai sem telefone e a API devolve
  * só o programa). Selos, pontos e saldo do cliente ficam no LoyaltyCardWidget do carrinho.
  *
- * Faixa compacta no mesmo verde da barra "A loja está aberta" (bg-green-600, texto branco):
- * título e resumo de uma linha cada; as regras completas abrem em "Regras".
+ * Card claro (borda fina, ícone em círculo verde), no mesmo estilo do card de Indique e Ganhe:
+ * título e resumo de uma linha cada; as regras completas abrem dentro do card em "Regras".
  */
 export default function LoyaltyProgramBanner({ className = "" }: LoyaltyProgramBannerProps) {
   const [open, setOpen] = useState(false);
@@ -36,38 +36,42 @@ export default function LoyaltyProgramBanner({ className = "" }: LoyaltyProgramB
       ? DollarSign
       : Gift;
   const rules = getLoyaltyProgramRules(program);
-  const tone = { text: "text-white", muted: "text-white/80", soft: "bg-white/20", divider: "border-white/20" };
 
   return (
     <div className={className}>
       <section
         aria-label="Programa de fidelidade da loja"
-        className={`rounded-2xl bg-green-600 px-3 py-2.5 shadow-sm sm:px-4 ${tone.text}`}
+        className="flex min-h-[4.25rem] flex-col justify-center rounded-2xl border border-border bg-card px-3 py-3 text-card-foreground shadow-sm sm:px-4"
       >
         <div className="flex items-center gap-3">
-          <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${tone.soft}`}>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-600 text-white">
             <Icon className="h-5 w-5" strokeWidth={2.25} />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="line-clamp-2 text-sm font-bold leading-tight sm:text-base">{getLoyaltyHeadline(program)}</h2>
-            <p className={`truncate text-xs leading-tight ${tone.muted}`}>{getLoyaltySummary(program)}</p>
+            <h2 className="line-clamp-2 text-sm font-bold leading-tight text-foreground sm:text-base">
+              {getLoyaltyHeadline(program)}
+            </h2>
+            <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs leading-tight text-muted-foreground">
+              <span className="truncate">{getLoyaltySummary(program)}</span>
+              {rules.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setOpen((v) => !v)}
+                  aria-expanded={open}
+                  aria-controls={rulesId}
+                  className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-foreground underline-offset-2 hover:underline"
+                >
+                  {open ? "Fechar" : "Regras"}
+                  <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
+                </button>
+              )}
+            </p>
           </div>
-          {rules.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setOpen((v) => !v)}
-              aria-expanded={open}
-              aria-controls={rulesId}
-              className={`flex shrink-0 items-center gap-0.5 rounded-lg px-2 py-1 text-xs font-semibold ${tone.soft}`}
-            >
-              {open ? "Fechar" : "Regras"}
-              <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
-            </button>
-          )}
         </div>
 
+        {/* As regras abrem dentro do card; a grade usa items-start, então o card vizinho não estica. */}
         {open && rules.length > 0 && (
-          <ul id={rulesId} className={`mt-2.5 space-y-1 border-t pt-2 text-xs ${tone.divider} ${tone.muted}`}>
+          <ul id={rulesId} className="mt-2.5 space-y-1 border-t border-border pt-2 text-xs text-muted-foreground">
             {rules.map((rule) => (
               <li key={rule} className="first-letter:uppercase">
                 {rule}
