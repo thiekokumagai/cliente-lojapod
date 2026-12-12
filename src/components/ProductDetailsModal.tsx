@@ -615,7 +615,7 @@ const ProductDetailsModal = ({
       onClick={handleClose}
     >
       <div
-        className={`relative flex h-[96vh] h-[96dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-card shadow-xl md:max-w-md md:rounded-2xl transition-transform duration-300 ${
+        className={`relative flex h-[100dvh] w-full flex-col overflow-hidden bg-card shadow-xl md:h-[96vh] md:h-[96dvh] md:max-w-md md:rounded-2xl transition-transform duration-300 ${
           isClosing ? "translate-y-full" : "translate-y-0"
         }`}
         onClick={(event) => event.stopPropagation()}
@@ -634,8 +634,8 @@ const ProductDetailsModal = ({
           className={`flex-1 overflow-y-auto overscroll-contain ${showPendingBanner ? "pb-36" : "pb-28"}`}
         >
           {gallery.length > 0 && (
-            <div className="relative aspect-square w-full shrink-0 bg-[#f5f5f5]">
-              <div className="flex h-full w-full snap-x snap-mandatory overflow-x-auto scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+            <div className="relative w-full shrink-0 bg-[#f5f5f5]">
+              <div className="flex w-full snap-x snap-mandatory overflow-x-auto scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                 {gallery.map((img, i) => (
                   <button
                     key={i}
@@ -644,12 +644,12 @@ const ProductDetailsModal = ({
                       setSelectedImageIndex(i);
                       setIsImageModalOpen(true);
                     }}
-                    className="h-full w-full shrink-0 snap-center focus:outline-none"
+                    className="flex w-full shrink-0 snap-center items-center justify-center focus:outline-none"
                   >
                     <img
                       src={img}
                       alt={`${product.name} - Imagem ${i + 1}`}
-                      className="h-full w-full object-contain"
+                      className="block h-auto max-h-[75dvh] w-full object-contain"
                     />
                   </button>
                 ))}
