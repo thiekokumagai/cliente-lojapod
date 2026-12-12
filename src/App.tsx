@@ -102,6 +102,8 @@ const App = () => {
               <Route path="/politica-de-trocas" element={<ExchangePolicyPage />} />
               <Route path="/:slug" element={<Index />} />
               <Route path="/produto/:id" element={<ProductPage />} />
+              {/* Link amigável: o nome é enfeite, a busca continua pelo id */}
+              <Route path="/produto/:nome/:id" element={<ProductPage />} />
             </Route>
             <Route path="*" element={<FallbackRoute />} />
           </Routes>

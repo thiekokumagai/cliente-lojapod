@@ -18,6 +18,7 @@ import {
   requiresProductDetails,
   supportsCustomization,
 } from "@/utils/business-type";
+import { getProductPath } from "@/utils/productUrl";
 
 
 interface ProductCardProps {
@@ -140,7 +141,7 @@ const ProductCard = ({ product, index, priority, isBestSeller }: ProductCardProp
     }
 
     if (canCustomize) {
-      navigate(`/produto/${product.id}`);
+      navigate(getProductPath(product));
       return;
     }
 
@@ -285,7 +286,7 @@ const ProductCard = ({ product, index, priority, isBestSeller }: ProductCardProp
             <button
               type="button"
               onClick={() => {
-                window.history.pushState({}, '', `/produto/${product.id}`);
+                window.history.pushState({}, '', getProductPath(product));
                 setShowDetailsModal(true);
               }}
               className="block cursor-pointer text-left w-full"
@@ -294,7 +295,7 @@ const ProductCard = ({ product, index, priority, isBestSeller }: ProductCardProp
             </button>
           ) : (
             <Link
-              to={`/produto/${product.id}`}
+              to={getProductPath(product)}
               onClick={saveScrollPosition}
               className="block cursor-pointer text-left w-full"
             >

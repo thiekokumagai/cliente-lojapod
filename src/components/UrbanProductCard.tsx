@@ -11,6 +11,7 @@ import { requiresProductDetails, supportsCustomization } from "@/utils/business-
 import ServesIndicator from "@/components/product/ServesIndicator";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useComboVariationFlow } from "@/hooks/useComboVariationFlow";
+import { getProductPath } from "@/utils/productUrl";
 
 interface UrbanProductCardProps {
   product: Product;
@@ -101,10 +102,10 @@ const UrbanProductCard = memo(function UrbanProductCard({ product, isBestSeller 
 
   function openDetails() {
     if (!isMobile) {
-      navigate(`/produto/${product.id}`);
+      navigate(getProductPath(product));
       return;
     }
-    window.history.pushState({}, '', `/produto/${product.id}`);
+    window.history.pushState({}, '', getProductPath(product));
     setShowDetailsModal(true);
   }
 
@@ -284,7 +285,7 @@ const UrbanProductCard = memo(function UrbanProductCard({ product, isBestSeller 
           {cardInner}
         </div>
       ) : (
-        <Link to={`/produto/${product.id}`} className="block w-full h-full">
+        <Link to={getProductPath(product)} className="block w-full h-full">
           {cardInner}
         </Link>
       )}

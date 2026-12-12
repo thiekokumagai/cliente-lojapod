@@ -78,6 +78,7 @@ function renderPage() {
       <CartProvider>
         <Routes>
           <Route path="/produto/:id" element={<ProductPage />} />
+          <Route path="/produto/:nome/:id" element={<ProductPage />} />
           <Route path="*" element={<div>lista</div>} />
         </Routes>
         <CartProbe />

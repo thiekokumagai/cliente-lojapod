@@ -84,6 +84,7 @@ import ProductVariationModal from "@/components/ProductVariationModal";
 import ProductDetailsModal from "@/components/ProductDetailsModal";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { resolveEffectiveCartItem } from "@/utils/cart-lines";
+import { getProductPath } from "@/utils/productUrl";
 
 const SESSION_ADDRESS_KEY = "podemais-checkout-address";
 const SESSION_ADDRESSES_KEY = "podemais-checkout-addresses";
@@ -412,7 +413,7 @@ const CartSidebar = () => {
       return;
     }
     setIsCartOpen(false);
-    navigate(`/produto/${product.id}`);
+    navigate(getProductPath(product));
   };
   const previousTotalItems = useRef(totalItems);
 

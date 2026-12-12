@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { getProductPath } from "@/utils/productUrl";
 import SiteHeader from "@/components/SiteHeader";
 import MenuExpressHeader from "@/components/MenuExpressHeader";
 import UrbanHeader from "@/components/UrbanHeader";
@@ -62,6 +63,7 @@ const formatPrice = (price: number) => `R$ ${price.toFixed(2).replace(".", ",")}
 const ProductPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const isMobile = useIsMobile();
   const { items, addToCart, updateQuantity, removeFromCart, triggerAddedModal, totalItems, setSelectedCategory } = useCart();
   const mobileBottom = useStoreMobilePadding("product");
@@ -99,9 +101,19 @@ const ProductPage = () => {
 
   useEffect(() => {
     if (isMobile) {
+      // No celular o produto abre na janela por cima da loja; o Index devolve o link amigável ao endereço
       navigate(`/?modal=${id}`, { replace: true });
     }
   }, [isMobile, id, navigate]);
+
+  // Link antigo (só id) ou com nome desatualizado: corrige o endereço para o link amigável atual
+  useEffect(() => {
+    if (isMobile || !product || product.id !== id) return;
+    const canonicalPath = getProductPath(product);
+    if (location.pathname !== canonicalPath) {
+      navigate(`${canonicalPath}${location.search}${location.hash}`, { replace: true, state: location.state });
+    }
+  }, [isMobile, product, id, location.pathname, location.search, location.hash, location.state, navigate]);
 
   const description = product?.description || product?.descriptionFormated || "";
   const cleanDescription = description.trim();

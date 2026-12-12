@@ -13,6 +13,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useComboVariationFlow } from "@/hooks/useComboVariationFlow";
 import { isProductAtStockLimit } from "@/utils/cart-stock";
 import { isBumpLine } from "@/utils/cart-lines";
+import { getProductPath } from "@/utils/productUrl";
 
 interface MenuExpressProductCardProps {
   product: Product;
@@ -128,10 +129,10 @@ const MenuExpressProductCard = memo(function MenuExpressProductCard({ product, i
 
   function openDetails() {
     if (!isMobile) {
-      navigate(`/produto/${product.id}`);
+      navigate(getProductPath(product));
       return;
     }
-    window.history.pushState({}, '', `/produto/${product.id}`);
+    window.history.pushState({}, '', getProductPath(product));
     setShowDetailsModal(true);
   }
 
@@ -319,7 +320,7 @@ const MenuExpressProductCard = memo(function MenuExpressProductCard({ product, i
           {cardInner}
         </div>
       ) : (
-        <Link to={`/produto/${product.id}`} className="block w-full h-full">
+        <Link to={getProductPath(product)} className="block w-full h-full">
           {cardInner}
         </Link>
       )}

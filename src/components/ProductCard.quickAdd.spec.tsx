@@ -44,6 +44,7 @@ function renderCard(Card: (typeof themes)[number][1], product: Product) {
       <Routes>
         <Route path="/" element={<Card product={product} />} />
         <Route path="/produto/:id" element={<div data-testid="product-page">página do produto</div>} />
+        <Route path="/produto/:nome/:id" element={<div data-testid="product-page">página do produto</div>} />
       </Routes>
     </MemoryRouter>,
   );

@@ -22,6 +22,7 @@ import { useStoreMobilePadding } from "@/hooks/use-store-mobile-padding";
 import { useProducts, useCategories, useProduct } from "@/hooks/useProducts";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
 import { matchesProductSearch } from "@/utils/search";
+import { getProductPath } from "@/utils/productUrl";
 
 const Index = () => {
   const {
@@ -43,6 +44,13 @@ const Index = () => {
   const modalProduct = allProducts.find((p) => p.id === modalProductId);
   const { slug } = useParams();
   const navigate = useNavigate();
+
+  // Celular: o produto abre na janela via ?modal=<id>; o endereço mostra o link amigável
+  // (/produto/<nome>/<id>), que é o que o cliente copia e compartilha. Fechar volta para "/".
+  useEffect(() => {
+    if (!modalProduct || !window.location.search.includes("modal=")) return;
+    window.history.replaceState(window.history.state, "", getProductPath(modalProduct));
+  }, [modalProduct]);
 
   const lastAppliedSlug = useRef<string | null>(null);
 
