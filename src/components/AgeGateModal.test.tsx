@@ -1,12 +1,25 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { AgeGateModal } from "./AgeGateModal";
+import { AgeGateModal, AGE_GATE_EXIT_URL } from "./AgeGateModal";
 import { AgeGateProvider } from "@/contexts/AgeGateContext";
 
 const mockSettings = vi.fn();
 vi.mock("@/hooks/useStoreSettings", () => ({
   useStoreSettings: () => ({ data: mockSettings() }),
 }));
+
+const replace = vi.fn();
+const realLocation = window.location;
+beforeEach(() => {
+  replace.mockClear();
+  Object.defineProperty(window, "location", {
+    configurable: true,
+    value: { ...realLocation, replace },
+  });
+});
+afterEach(() => {
+  Object.defineProperty(window, "location", { configurable: true, value: realLocation });
+});
 
 const renderGate = () =>
   render(
@@ -55,16 +68,17 @@ describe("AgeGateModal — loja com produtos para maiores de 18 anos", () => {
     expect(document.cookie).toBe("");
   });
 
-  it("Não mostra o aviso e o botão volta para a pergunta", () => {
+  it("Não manda para o Google (sem volta) e não salva nada no navegador", () => {
     mockSettings.mockReturnValue({ storeName: "Loja", ageVerificationEnabled: true });
     renderGate();
     fireEvent.click(screen.getByRole("button", { name: "Não" }));
-    expect(screen.getByText("Acesso não permitido")).toBeInTheDocument();
-    expect(question()).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /Voltar e responder de novo/i }));
-    expect(question()).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Sim" }));
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(AGE_GATE_EXIT_URL).toBe("https://www.google.com");
+    expect(replace).toHaveBeenCalledWith("https://www.google.com");
+    expect(screen.queryByText("Acesso não permitido")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Voltar e responder de novo/i })).toBeNull();
+    expect(localStorage.length).toBe(0);
+    expect(sessionStorage.length).toBe(0);
+    expect(document.cookie).toBe("");
   });
 
   it("ao abrir de novo (remontar), pergunta outra vez", () => {

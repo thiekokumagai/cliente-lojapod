@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { SeasonalOpeningEffect } from "./SeasonalOpeningEffect";
 import { AgeGateModal } from "@/components/AgeGateModal";
@@ -27,6 +27,19 @@ vi.mock("@/hooks/useStoreSettings", () => ({
 vi.mock("./GiftOpening", () => ({
   default: () => <div data-testid="gift-opening" />,
 }));
+
+const replace = vi.fn();
+const realLocation = window.location;
+beforeEach(() => {
+  replace.mockClear();
+  Object.defineProperty(window, "location", {
+    configurable: true,
+    value: { ...realLocation, replace },
+  });
+});
+afterEach(() => {
+  Object.defineProperty(window, "location", { configurable: true, value: realLocation });
+});
 
 const openStore = () =>
   render(
@@ -66,17 +79,13 @@ describe("Efeito ao abrir a loja x pergunta de 18 anos", () => {
     expect(await screen.findByTestId("gift-opening")).toBeInTheDocument();
   });
 
-  it("ligada: depois do Não o efeito não aparece; voltar e Sim mostra", async () => {
+  it("ligada: Não manda para o Google e o efeito não aparece", async () => {
     state.ageVerificationEnabled = true;
     openStore();
     fireEvent.click(screen.getByRole("button", { name: "Não" }));
-    expect(screen.getByText("Acesso não permitido")).toBeInTheDocument();
+    expect(replace).toHaveBeenCalledWith("https://www.google.com");
     await new Promise((r) => setTimeout(r, 20));
     expect(screen.queryByTestId("gift-opening")).toBeNull();
-
-    fireEvent.click(screen.getByRole("button", { name: /Voltar e responder de novo/i }));
-    fireEvent.click(screen.getByRole("button", { name: "Sim" }));
-    expect(await screen.findByTestId("gift-opening")).toBeInTheDocument();
   });
 
   it("enquanto as configurações não chegaram da API (só cache), o efeito espera", async () => {
