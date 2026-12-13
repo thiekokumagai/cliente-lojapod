@@ -6,7 +6,10 @@ import { hasShownOpeningEffect, resetOpeningEffectState } from "@/seasonal/openi
 
 const state = vi.hoisted(() => ({ activeSeasonalTheme: null as unknown }));
 vi.mock("@/hooks/useStoreSettings", () => ({
-  useStoreSettings: () => ({ data: { storeName: "Loja", activeSeasonalTheme: state.activeSeasonalTheme } }),
+  useStoreSettings: () => ({
+    data: { storeName: "Loja", activeSeasonalTheme: state.activeSeasonalTheme },
+    dataUpdatedAt: 1, // configurações já vieram da API
+  }),
 }));
 // O desenho real é carregado sob demanda; no teste ele já vem pronto
 vi.mock("./GiftOpening", () => ({

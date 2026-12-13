@@ -22,6 +22,7 @@ interface StoreSettings {
   isTemporarilyClosed?: boolean;
   closedNoticeMessage?: string | null;
   enableExchangePolicy?: boolean;
+  ageVerificationEnabled?: boolean;
   exchangePolicy?: string | null;
   cep: string;
   street: string;

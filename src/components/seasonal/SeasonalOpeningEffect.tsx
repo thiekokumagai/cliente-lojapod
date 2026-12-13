@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useActiveSeasonalTheme } from "@/seasonal/useActiveSeasonalTheme";
+import { useAgeGate } from "@/contexts/AgeGateContext";
 import { GIFT_OPENING_DURATION_MS, SEASONAL_THEMES } from "@/seasonal/seasonal-themes";
 import { hasShownOpeningEffect, markOpeningEffectShown } from "@/seasonal/opening-effect-state";
 
@@ -20,18 +21,20 @@ const prefersReducedMotion = () =>
  * Efeito ao abrir a loja (Tema sazonal). Aparece por cima, sem bloquear a loja, toda vez que a loja é
  * aberta ou recarregada (não ao trocar de tela dentro dela); qualquer toque fecha na hora e some sozinho
  * em ~2,4 s. Não aparece com o tema desligado, com o efeito "nenhum" ou com "reduzir movimento" ligado.
+ * Loja 18+: só começa depois do "Sim" na pergunta de idade (nunca por trás dela nem depois do "Não").
  */
 export function SeasonalOpeningEffect() {
   const theme = useActiveSeasonalTheme();
   const effect = theme?.decorations.openingEffect ?? "none";
+  const { storeUnlocked } = useAgeGate();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    if (!theme || !isShowable(effect) || prefersReducedMotion()) return;
+    if (!storeUnlocked || !theme || !isShowable(effect) || prefersReducedMotion()) return;
     if (hasShownOpeningEffect()) return;
     markOpeningEffectShown();
     setVisible(true);
-  }, [theme, effect]);
+  }, [storeUnlocked, theme, effect]);
 
   useEffect(() => {
     if (!visible) return;

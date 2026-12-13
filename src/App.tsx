@@ -4,6 +4,8 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CartProvider } from "@/contexts/CartContext";
+import { AgeGateModal } from "@/components/AgeGateModal";
+import { AgeGateProvider } from "@/contexts/AgeGateContext";
 import GoogleMapsLoader from "@/components/GoogleMapsLoader";
 import StoreChromeLayout from "@/layouts/StoreChromeLayout";
 import Index from "./pages/Index.tsx";
@@ -90,7 +92,9 @@ const App = () => {
         <GoogleMapsLoader />
         <Toaster />
         <Sonner />
+        <AgeGateProvider>
         <BrowserRouter>
+          <AgeGateModal />
           <FacebookPixel />
           <Routes>
             <Route path="/links" element={<LinksPage />} />
@@ -108,6 +112,7 @@ const App = () => {
             <Route path="*" element={<FallbackRoute />} />
           </Routes>
         </BrowserRouter>
+        </AgeGateProvider>
       </CartProvider>
     </TooltipProvider>
   </QueryClientProvider>
