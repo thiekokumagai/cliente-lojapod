@@ -904,10 +904,13 @@ const CartSidebar = () => {
           <span className="font-medium">-{formatPrice(referralCreditAmount)}</span>
         </div>
       )}
-      <div className="flex justify-between">
-        <span className="text-muted-foreground">Entrega</span>
-        <span className="font-medium text-foreground">{getDeliveryFeeDisplay()}</span>
-      </div>
+      {/* Sem endereço a taxa ainda não foi calculada: não mostra "Grátis" nem R$ 0,00 */}
+      {isAddressValid && (
+        <div className="flex justify-between">
+          <span className="text-muted-foreground">Entrega</span>
+          <span className="font-medium text-foreground">{getDeliveryFeeDisplay()}</span>
+        </div>
+      )}
     </div>
   );
 
@@ -2404,11 +2407,22 @@ const CartSidebar = () => {
                           {renderDeliveryStepBreakdown()}
                           <div className="mt-2 flex items-center justify-between border-t border-border pt-2 text-base">
                             <span className="font-medium text-muted-foreground">
-                              {deliveryFee === null ? "Total (taxa a combinar)" : "Total com entrega"}
+                              {!isAddressValid
+                                ? "Total sem entrega"
+                                : deliveryFee === null
+                                  ? "Total (taxa a combinar)"
+                                  : "Total com entrega"}
                             </span>
-                            <span className="text-lg font-bold text-primary">{formatPrice(totalAfterCoupon + effectiveDeliveryFee)}</span>
+                            <span className="text-lg font-bold text-primary">
+                              {formatPrice(totalAfterCoupon + (isAddressValid ? effectiveDeliveryFee : 0))}
+                            </span>
                           </div>
-                          {deliveryEstimatedTime && (
+                          {!isAddressValid && (
+                            <p className="mt-1 text-xs text-muted-foreground" data-testid="delivery-fee-pending">
+                              A taxa de entrega aparece depois de informar o endereço.
+                            </p>
+                          )}
+                          {isAddressValid && deliveryEstimatedTime && (
                             <div className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-primary/10 px-3 py-2 text-primary">
                               <Clock className="h-4 w-4" />
                               <span className="text-sm font-medium">Estimativa de entrega: {deliveryEstimatedTime}</span>
