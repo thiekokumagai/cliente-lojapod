@@ -60,6 +60,7 @@ export interface Product {
   comboId?: string;
   isCustomizable?: boolean;
   servesCount?: number | null;
+  servesLabel?: string | null;
   comboItems?: ComboItemComponent[];
   maxPerOrder?: number | null;
   discountPercentage?: number;

@@ -274,7 +274,7 @@ const ProductCard = ({ product, index, priority, isBestSeller }: ProductCardProp
       <h3 className="mt-1 font-display text-base font-semibold leading-tight text-foreground line-clamp-2">
         {product.name}
       </h3>
-      <ServesIndicator servesCount={product.servesCount} show={isFoodStore} size="sm" className="mt-1.5" />
+      <ServesIndicator servesCount={product.servesCount} servesLabel={product.servesLabel} show={isFoodStore} size="sm" className="mt-1.5" />
     </>
   );
 

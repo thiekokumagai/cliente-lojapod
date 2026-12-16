@@ -53,6 +53,7 @@ const ProductInfo = ({
         />
         <ServesIndicator
           servesCount={product?.servesCount}
+          servesLabel={product?.servesLabel}
           show={showServesCount}
           size="md"
           className="mt-3"
@@ -76,6 +77,7 @@ const ProductInfo = ({
       />
       <ServesIndicator
         servesCount={product?.servesCount}
+        servesLabel={product?.servesLabel}
         show={showServesCount}
         size="md"
       />

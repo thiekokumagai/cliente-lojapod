@@ -30,6 +30,7 @@ interface NewApiProduct {
   isFeatured?: boolean;
   isCustomizable?: boolean;
   servesCount?: number | null;
+  servesLabel?: string | null;
   createdAt?: string;
   totalSold?: number;
   /** Controle de estoque efetivo (padrão da loja + exceção do produto). false = vende sem limite. */
@@ -169,6 +170,7 @@ export function transformNewApiProduct(
     isFeatured: raw.isFeatured,
     isCustomizable: Boolean(raw.isCustomizable),
     servesCount: typeof raw.servesCount === "number" && raw.servesCount >= 1 ? raw.servesCount : null,
+    servesLabel: typeof raw.servesLabel === "string" && raw.servesLabel.trim() ? raw.servesLabel.trim() : null,
     categoryId: raw.categoryId,
     createdAt: raw.createdAt,
     totalSold: Number(raw.totalSold || 0),

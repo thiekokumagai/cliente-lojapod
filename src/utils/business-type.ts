@@ -34,7 +34,23 @@ export function getCustomizationCopy(businessType?: BusinessType): {
   };
 }
 
-export function formatServesLabel(servesCount?: number | null): string | null {
+/**
+ * Texto de "Serve quantas pessoas". O texto livre da loja (servesLabel: "6 a 8", "até 12")
+ * tem prioridade; sem ele, usa o número antigo (servesCount). Sempre devolve texto puro.
+ */
+export function formatServesLabel(
+  servesCount?: number | null,
+  servesLabel?: string | null,
+): string | null {
+  const text = (servesLabel ?? "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^serve[s]?\s+/i, "");
+  if (text) {
+    if (/^\d+$/.test(text)) return formatServesLabel(Number.parseInt(text, 10));
+    if (/pessoa/i.test(text)) return `Serve ${text}`;
+    return `Serve ${text} ${/^(até|ate)\s+1$/i.test(text) ? "pessoa" : "pessoas"}`;
+  }
   if (typeof servesCount !== "number" || !Number.isFinite(servesCount) || servesCount < 1) {
     return null;
   }

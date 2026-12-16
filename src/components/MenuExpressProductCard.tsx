@@ -178,7 +178,7 @@ const MenuExpressProductCard = memo(function MenuExpressProductCard({ product, i
                 dangerouslySetInnerHTML={{ __html: product.description }}
               />
             )}
-            <ServesIndicator servesCount={product.servesCount} show={isFoodStore} size="sm" className="mt-2" />
+            <ServesIndicator servesCount={product.servesCount} servesLabel={product.servesLabel} show={isFoodStore} size="sm" className="mt-2" />
           </div>
 
           <div className="mt-2 flex items-baseline gap-2 flex-wrap">

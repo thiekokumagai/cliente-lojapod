@@ -4,6 +4,8 @@ import { cn } from "@/lib/utils";
 
 interface ServesIndicatorProps {
   servesCount?: number | null;
+  /** Texto livre da loja ("6 a 8", "até 12"); tem prioridade sobre servesCount. */
+  servesLabel?: string | null;
   show?: boolean;
   size?: "sm" | "md";
   className?: string;
@@ -11,15 +13,16 @@ interface ServesIndicatorProps {
 
 export default function ServesIndicator({
   servesCount,
+  servesLabel,
   show = true,
   size = "sm",
   className,
 }: ServesIndicatorProps) {
   if (!show) return null;
-  const label = formatServesLabel(servesCount);
+  const label = formatServesLabel(servesCount, servesLabel);
   if (!label) return null;
 
-  const isSingle = Math.floor(servesCount as number) === 1;
+  const isSingle = label === "Serve 1 pessoa";
   const Icon = isSingle ? User : Users;
   const iconClass = size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4";
 

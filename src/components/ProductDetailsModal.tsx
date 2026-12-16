@@ -721,6 +721,7 @@ const ProductDetailsModal = ({
             )}
             <ServesIndicator
               servesCount={product.servesCount}
+              servesLabel={product.servesLabel}
               show={isFoodStore}
               size="md"
               className="mt-2.5"

@@ -175,7 +175,7 @@ const UrbanProductCard = memo(function UrbanProductCard({ product, isBestSeller 
               )}
             </div>
           )}
-          <ServesIndicator servesCount={product.servesCount} show={isFoodStore} size="sm" className="mt-1.5" />
+          <ServesIndicator servesCount={product.servesCount} servesLabel={product.servesLabel} show={isFoodStore} size="sm" className="mt-1.5" />
         </div>
 
         {/* Linha Inferior: Preço na esquerda e Botão Desktop '+' no canto direito */}
