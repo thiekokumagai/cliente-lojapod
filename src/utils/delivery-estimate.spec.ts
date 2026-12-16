@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_DELIVERY_ESTIMATE,
+  GOOGLE_DELIVERY_ESTIMATE,
   formatDeliveryEstimate,
   normalizeDeliveryEstimate,
 } from "./delivery-estimate";
@@ -49,5 +50,18 @@ describe("formatDeliveryEstimate", () => {
     expect(formatDeliveryEstimate({ mode: "FIXED", min: 0, max: 60 })).toBe("até 60 minutos");
     expect(formatDeliveryEstimate({ mode: "FIXED", min: 50, max: 60 })).toBe("50 a 60 minutos");
     expect(formatDeliveryEstimate({ mode: "FIXED", min: 60, max: 60 })).toBe("60 minutos");
+  });
+});
+
+describe("modo Tempo do Google Maps (GOOGLE)", () => {
+  it("aceita só o modo, sem campos, e ignora min/max salvos", () => {
+    expect(normalizeDeliveryEstimate({ mode: "GOOGLE" })).toEqual(GOOGLE_DELIVERY_ESTIMATE);
+    expect(normalizeDeliveryEstimate({ mode: "GOOGLE", min: 999, max: -1 })).toEqual(GOOGLE_DELIVERY_ESTIMATE);
+  });
+
+  it("mostra o tempo do Google sem somar nem arredondar", () => {
+    expect(formatDeliveryEstimate(GOOGLE_DELIVERY_ESTIMATE, 12)).toBe("12 minutos");
+    expect(formatDeliveryEstimate(GOOGLE_DELIVERY_ESTIMATE, 1)).toBe("1 minuto");
+    expect(formatDeliveryEstimate(GOOGLE_DELIVERY_ESTIMATE, 0)).toBeNull();
   });
 });
