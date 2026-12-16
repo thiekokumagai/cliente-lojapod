@@ -36,6 +36,7 @@ import { formatPaymentMethod } from "@/utils/payment-method";
 import { formatOrderStatus } from "@/utils/order-status";
 import { useFreight } from "@/hooks/use-calculator-freight";
 import { getOrderDeliveryEstimate, saveOrderDeliveryEstimate } from "@/utils/order-delivery-estimate";
+import { formatDeliveryEstimate, normalizeDeliveryEstimate } from "@/utils/delivery-estimate";
 import { toast } from "sonner";
 import { formatLoyaltyWhatsAppLines } from "@/utils/loyalty-status-lines";
 import OrderLinkExpired from "@/components/OrderLinkExpired";
@@ -141,7 +142,7 @@ export default function OrderSuccessPage() {
   const isOrderCancelled = order?.status === "CANCELLED";
 
   // Recupera a estimativa salva no checkout (sobrevive à saída da CartSidebar no Mercado Pago e InfinitePay)
-  // e, se não houver cache local (ex.: abriu em outro navegador), recalcula uma vez pelo endereço com useFreight (+15/+25 min).
+  // e, se não houver cache local (ex.: abriu em outro navegador), usa o prazo fixo do admin ou recalcula uma vez pelo endereço com useFreight.
   useEffect(() => {
     if (!order?.id || isOrderStorePickup) {
       setDeliveryEstimatedTime(null);
@@ -154,6 +155,15 @@ export default function OrderSuccessPage() {
 
     if (fromOrderOrCache) {
       setDeliveryEstimatedTime(fromOrderOrCache);
+      return;
+    }
+
+    // Prazo fixo configurado no admin: não depende da rota, então não consulta o Google
+    const estimateConfig = normalizeDeliveryEstimate(storeSettings?.deliveryRanges?.estimate);
+    if (estimateConfig.mode === "FIXED") {
+      if (!isOrderCompleted && !isOrderCancelled) {
+        setDeliveryEstimatedTime(formatDeliveryEstimate(estimateConfig));
+      }
       return;
     }
 
@@ -191,6 +201,7 @@ export default function OrderSuccessPage() {
     isOrderCompleted,
     isOrderCancelled,
     storeSettings?.deliveryOriginCep,
+    storeSettings?.deliveryRanges?.estimate,
     calculateFreight,
   ]);
 

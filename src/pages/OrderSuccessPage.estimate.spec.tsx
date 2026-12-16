@@ -20,12 +20,14 @@ vi.mock("@/services/orders", () => ({
   },
 }));
 vi.mock("@/services/order-socket", () => ({ subscribeToOrderStatus: () => () => {} }));
+const settingsState: { deliveryRanges?: Record<string, unknown> } = {};
 vi.mock("@/hooks/useStoreSettings", () => ({
   useStoreSettings: () => ({
     data: {
       storeName: "Loja Pod Demo",
       phone: "(67) 99999-0000",
       deliveryOriginCep: "79000-000",
+      deliveryRanges: settingsState.deliveryRanges,
     },
   }),
 }));
@@ -67,6 +69,7 @@ const onlineOrder = (overrides: Record<string, unknown> = {}) => ({
 describe("OrderSuccessPage (Loja Pod): estimativa de entrega nos pagamentos online", () => {
   beforeEach(() => {
     localStorage.clear();
+    settingsState.deliveryRanges = undefined;
     getStoreOrder.mockReset();
     calculateFreight.mockReset();
   });
@@ -156,4 +159,31 @@ describe("OrderSuccessPage (Loja Pod): estimativa de entrega nos pagamentos onli
       expect(calculateFreight).not.toHaveBeenCalled();
     },
   );
+  it("prazo fixo no admin: mostra e envia o valor configurado sem consultar o Google", async () => {
+    vi.stubEnv("VITE_GOOGLE_MAPS_KEY", "test-key");
+    settingsState.deliveryRanges = { ranges: [], estimate: { mode: "FIXED", min: null, max: 60 } };
+    getStoreOrder.mockResolvedValue(onlineOrder());
+    const open = vi.spyOn(window, "open").mockImplementation(() => null);
+
+    render(<OrderSuccessPage />);
+
+    expect(await screen.findByText("até 60 minutos")).toBeInTheDocument();
+    expect(calculateFreight).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText("Enviar comprovante no WhatsApp"));
+    const url = String(open.mock.calls[0][0]);
+    const text = decodeURIComponent(url.slice(url.indexOf("text=") + 5));
+    expect(text).toContain("Estimativa de entrega: até 60 minutos");
+  });
+
+  it("prazo fixo no admin: o prazo salvo no checkout continua valendo", async () => {
+    settingsState.deliveryRanges = { estimate: { mode: "FIXED", min: 50, max: 60 } };
+    saveOrderDeliveryEstimate("order-lp-1", "30 a 40 minutos");
+    getStoreOrder.mockResolvedValue(onlineOrder());
+
+    render(<OrderSuccessPage />);
+
+    expect(await screen.findByText("30 a 40 minutos")).toBeInTheDocument();
+    expect(screen.queryByText("50 a 60 minutos")).not.toBeInTheDocument();
+  });
 });

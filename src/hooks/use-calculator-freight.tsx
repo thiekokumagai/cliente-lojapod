@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { useStoreSettings } from "./useStoreSettings";
+import { formatDeliveryEstimate, normalizeDeliveryEstimate } from "@/utils/delivery-estimate";
 
 type FreightResult = {
     distanceKm: number;
@@ -198,16 +199,11 @@ export function useFreight() {
                 }
             }
 
-            let estimatedTimeStr = null;
-            if (durationMins > 0) {
-                let minTime = durationMins + 15;
-                let maxTime = durationMins + 25;
-                
-                minTime = Math.ceil(minTime / 5) * 5;
-                maxTime = Math.ceil(maxTime / 5) * 5;
-
-                estimatedTimeStr = `${minTime} a ${maxTime} minutos`;
-            }
+            // Prazo configurável no admin (somar à rota ou fixo); padrão: rota + 15 a 25 min
+            const estimatedTimeStr = formatDeliveryEstimate(
+                normalizeDeliveryEstimate(storeSettings?.deliveryRanges?.estimate),
+                durationMins,
+            );
 
             const result: FreightResult = {
                 distanceKm: Math.round(km * 10) / 10,

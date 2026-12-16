@@ -70,6 +70,8 @@ interface StoreSettings {
     }[];
     allowAboveMax?: boolean;
     maxDeliveryKm?: number | string | null;
+    /** Prazo de entrega: ver utils/delivery-estimate.ts (validado na leitura). */
+    estimate?: unknown;
   };
   marketingLinks?: {
     id: string;
