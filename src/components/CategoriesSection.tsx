@@ -264,7 +264,7 @@ const CategoriesSection = () => {
             ref={scrollRef}
             className="rail -mx-4 mt-5 overflow-x-auto scroll-smooth px-4 scroll-px-4 md:mx-0 md:px-0 md:scroll-px-0"
           >
-            <div className="flex min-w-max gap-3 pb-3 pt-1 md:gap-4">
+            <div className="flex min-w-max items-start gap-3 pb-3 pt-1 md:gap-4">
               {isLoading
                 ? Array.from({ length: 8 }).map((_, i) => (
                     <div key={i} className="flex w-[84px] shrink-0 flex-col items-center gap-2 md:w-[112px]">
@@ -300,7 +300,7 @@ const CategoriesSection = () => {
                         </div>
                         <span
                           className={cn(
-                            "line-clamp-1 text-center text-[11px] font-extrabold uppercase tracking-wide md:text-xs",
+                            "line-clamp-2 w-full break-words text-center text-[10px] font-extrabold uppercase leading-tight tracking-tight md:text-xs md:tracking-wide",
                             isActive ? "text-primary" : "text-fg-secondary",
                           )}
                         >
