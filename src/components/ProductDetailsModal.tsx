@@ -624,7 +624,7 @@ const ProductDetailsModal = ({
           type="button"
           onClick={handleClose}
           aria-label="Fechar"
-          className="absolute left-4 top-4 z-30 flex h-9 w-9 items-center justify-center rounded-full bg-white text-primary shadow-md transition-all hover:bg-white/90 active:scale-95"
+          className="absolute left-4 top-4 z-30 flex h-9 w-9 items-center justify-center rounded-full bg-white text-primary shadow-md transition-all hover:bg-white/90 active:scale-95 impact:rounded-md impact:text-foreground"
         >
           <X className="h-5 w-5" />
         </button>
