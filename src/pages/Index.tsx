@@ -21,6 +21,7 @@ import ProductDetailsModal from "@/components/ProductDetailsModal";
 import { useStoreMobilePadding } from "@/hooks/use-store-mobile-padding";
 import { useProducts, useCategories, useProduct } from "@/hooks/useProducts";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
+import { isImpactTemplate } from "@/lib/store-template";
 import { matchesProductSearch } from "@/utils/search";
 import { getProductPath } from "@/utils/productUrl";
 
@@ -273,7 +274,7 @@ const Index = () => {
   }
 
   return (
-    <div className={`min-h-screen bg-background md:pb-0 ${mobileBottom}`}>
+    <div className={`min-h-screen bg-background md:pb-0 impact:bg-canvas ${mobileBottom}`}>
       {isMenuExpress ? (
         <MenuExpressHeader />
       ) : (
@@ -305,8 +306,10 @@ const Index = () => {
           que sobravam muito espaço em volta dela no tema Clássico. */}
       {/* Fidelidade e Indique e Ganhe: 2 colunas no computador, 1 no celular; items-start impede que as regras abertas estiquem o card vizinho; sozinho, o card ocupa a largura toda; e empty:hidden some com o bloco quando nenhum aparece. */}
       <div
-        className={`relative mx-auto max-w-7xl px-4 md:px-8 -mb-2 md:-mb-4 flex flex-col gap-3 md:flex-row md:items-start md:[&>*]:min-w-0 md:[&>*]:flex-1 empty:hidden ${
-          isMenuExpress ? "mt-6" : "-mt-6 md:-mt-8"
+        className={`relative mx-auto max-w-7xl px-4 md:px-8 flex flex-col gap-3 md:flex-row md:items-start md:[&>*]:min-w-0 md:[&>*]:flex-1 empty:hidden ${
+          isImpactTemplate(settings?.templateId)
+            ? "mt-6 -mb-1"
+            : `-mb-2 md:-mb-4 ${isMenuExpress ? "mt-6" : "-mt-6 md:-mt-8"}`
         }`}
       >
         <LoyaltyProgramBanner />

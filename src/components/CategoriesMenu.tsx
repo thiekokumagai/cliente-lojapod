@@ -1,8 +1,9 @@
-import { X, Package } from "lucide-react";
+import { X, Package, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "@/contexts/CartContext";
 import { useCategories } from "@/hooks/useProducts";
 import { cn } from "@/lib/utils";
+import { useIsImpactTemplate } from "@/lib/store-template";
 
 interface CategoriesMenuProps {
   open: boolean;
@@ -11,6 +12,7 @@ interface CategoriesMenuProps {
 
 const CategoriesMenu = ({ open, onClose }: CategoriesMenuProps) => {
   const navigate = useNavigate();
+  const isImpact = useIsImpactTemplate();
   const { selectedCategory, setSelectedCategory, setSelectedNicotineStrength } = useCart();
   const { data: apiCategories = [] } = useCategories();
 
@@ -32,20 +34,26 @@ const CategoriesMenu = ({ open, onClose }: CategoriesMenuProps) => {
   };
 
   const menuPanel = (
-    <aside className="h-full w-[88%] max-w-sm overflow-y-auto bg-background shadow-2xl">
-      <div className="flex items-center justify-between border-b border-border px-5 py-5">
-        <h2 className="text-2xl font-semibold text-foreground">Categorias</h2>
+    <aside className="h-full w-[88%] max-w-sm overflow-y-auto bg-background impact:overscroll-contain shadow-2xl">
+      <div className="flex items-center justify-between border-b border-border px-5 py-5 impact:relative impact:overflow-hidden impact:border-b-0 impact:bg-primary impact:text-primary-foreground">
+        {isImpact && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-[0.08] [background-image:repeating-linear-gradient(-45deg,#fff_0_2px,transparent_2px_14px)]"
+          />
+        )}
+        <h2 className="text-2xl font-semibold text-foreground impact:relative impact:font-impact impact:text-4xl impact:font-normal impact:uppercase impact:leading-[1.15] impact:tracking-wide impact:text-primary-foreground">Categorias</h2>
         <button
           type="button"
           onClick={onClose}
-          className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground impact:relative impact:flex impact:h-10 impact:w-10 impact:items-center impact:justify-center impact:rounded-md impact:bg-white/15 impact:p-0 impact:text-primary-foreground impact:hover:bg-white/25 impact:hover:text-primary-foreground"
           aria-label="Fechar"
         >
           <X className="h-5 w-5" />
         </button>
       </div>
 
-      <div className="space-y-2 p-3">
+      <div className={isImpact ? "divide-y divide-border-subtle" : "space-y-2 p-3"}>
         {categories.map((category) => {
           const isActive = selectedCategory === category.name;
 
@@ -67,11 +75,13 @@ const CategoriesMenu = ({ open, onClose }: CategoriesMenuProps) => {
                 scrollToProducts();
               }}
               className={cn(
-                "flex w-full items-center gap-4 rounded-2xl px-4 py-4 text-left transition-colors",
-                isActive ? "bg-secondary" : "hover:bg-secondary/70",
+                "group flex w-full items-center gap-4 rounded-2xl px-4 py-4 text-left transition-colors impact:rounded-none impact:border-l-4 impact:py-3",
+                isActive
+                  ? "bg-secondary impact:border-l-primary impact:bg-primary/5"
+                  : "hover:bg-secondary/70 impact:border-l-transparent impact:hover:border-l-foreground impact:hover:bg-muted",
               )}
             >
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white shadow-sm overflow-hidden border border-border">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white shadow-sm overflow-hidden border border-border impact:h-14 impact:w-14 impact:rounded-md impact:border-0 impact:shadow-card">
                 {category.image ? (
                   <img
                     src={category.image}
@@ -84,12 +94,18 @@ const CategoriesMenu = ({ open, onClose }: CategoriesMenuProps) => {
               </div>
               <span
                 className={cn(
-                  "text-lg font-medium",
-                  isActive ? "text-primary" : "text-muted-foreground",
+                  "text-lg font-medium impact:flex-1 impact:font-impact impact:text-2xl impact:font-normal impact:uppercase impact:leading-[1.15] impact:tracking-wide",
+                  isActive ? "text-primary" : "text-muted-foreground impact:text-foreground",
                 )}
               >
                 {category.name}
               </span>
+              {isImpact && (
+                <ChevronRight
+                  className={cn("h-5 w-5 shrink-0", isActive ? "text-primary" : "text-muted-foreground")}
+                  aria-hidden="true"
+                />
+              )}
             </button>
           );
         })}

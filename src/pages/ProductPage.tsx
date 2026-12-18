@@ -20,6 +20,7 @@ import ProductMobileGallery from "@/components/product/ProductMobileGallery";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useProduct } from "@/hooks/useProducts";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
+import { isImpactTemplate } from "@/lib/store-template";
 import { useCart } from "@/contexts/CartContext";
 import { useStoreMobilePadding } from "@/hooks/use-store-mobile-padding";
 import { Loader2, AlertCircle, BellRing } from "lucide-react";
@@ -565,7 +566,7 @@ const ProductPage = () => {
   });
 
   return (
-    <div className={`min-h-screen bg-background md:pb-0 ${mobileBottom}`}>
+    <div className={`min-h-screen bg-background md:pb-0 ${isImpactTemplate(settings?.templateId) ? "pb-0" : mobileBottom}`}>
       <div className="hidden md:block">
         {isUrban ? (
           <UrbanHeader />
@@ -590,37 +591,37 @@ const ProductPage = () => {
             isUnavailable={isUnavailable || isCombinationUnavailable}
           />
 
-          <div className="-mt-6 rounded-t-[28px] bg-background px-5 pb-8 pt-7">
+          <div className="-mt-6 rounded-t-[28px] bg-background px-5 pb-8 pt-7 impact:-mt-4 impact:rounded-t-md impact:pt-6">
             {product.category && (
-              <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-primary">
+              <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-primary impact:inline-block impact:rounded-[3px] impact:bg-primary impact:px-2 impact:py-0.5 impact:text-[11px] impact:font-black impact:text-primary-foreground">
                 {product.category}
               </span>
             )}
-            <h1 className="font-display text-[24px] font-medium leading-tight text-fg-secondary">
+            <h1 className="font-display text-[24px] font-medium leading-tight text-fg-secondary impact:font-impact impact:text-[28px] impact:font-normal impact:uppercase impact:leading-[1.1] impact:tracking-wide impact:text-foreground">
               {product.name}
             </h1>
 
             <div className="mt-6 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3 rounded-full border border-border-subtle bg-surface-muted px-4 py-2.5">
+              <div className="flex items-center gap-3 rounded-full border border-border-subtle bg-surface-muted px-4 py-2.5 impact:gap-1 impact:rounded-[3px] impact:border-0 impact:bg-foreground impact:p-1 impact:text-background impact:tabular-nums">
                 <button
                   type="button"
                   onClick={handleDecreaseQuantity}
-                  className="text-fg-tertiary transition-colors hover:text-fg-secondary"
+                  className="text-fg-tertiary transition-colors hover:text-fg-secondary impact:flex impact:h-9 impact:w-9 impact:items-center impact:justify-center impact:rounded-[2px] impact:bg-background/15 impact:text-background impact:hover:text-background"
                   aria-label="Diminuir quantidade"
                 >
-                  <span className="text-base">−</span>
+                  <span className="text-base impact:text-lg impact:leading-none">−</span>
                 </button>
-                <span className="min-w-5 text-center text-lg text-fg-secondary">{quantity}</span>
+                <span className="min-w-5 text-center text-lg text-fg-secondary impact:min-w-8 impact:font-impact impact:text-xl impact:leading-none impact:text-background">{quantity}</span>
                 <button
                   type="button"
                   disabled={isAtLimit}
                   onClick={handleIncreaseQuantity}
-                  className={`transition-colors ${isAtLimit ? "text-fg-subtle cursor-not-allowed opacity-50" : "text-fg-tertiary hover:text-fg-secondary"}`}
+                  className={`transition-colors impact:flex impact:h-9 impact:w-9 impact:items-center impact:justify-center impact:rounded-[2px] ${isAtLimit ? "text-fg-subtle cursor-not-allowed opacity-50 impact:bg-background/10" : "text-fg-tertiary hover:text-fg-secondary impact:bg-primary impact:text-primary-foreground impact:hover:text-primary-foreground"}`}
                   aria-label="Aumentar quantidade"
                 >
-                  <span className="text-base">+</span>
+                  <span className="text-base impact:text-lg impact:leading-none">+</span>
                 </button>
-                <span className="text-sm text-fg-subtle">un</span>
+                <span className="text-sm text-fg-subtle impact:pr-2 impact:text-[11px] impact:font-bold impact:uppercase impact:text-background/60">un</span>
               </div>
 
               <div className="flex flex-col items-end">
@@ -630,11 +631,11 @@ const ProductPage = () => {
                   </span>
                 )}
                 <div className="flex items-baseline gap-1.5">
-                  <div className="text-[20px] font-semibold tabular-nums text-fg-secondary">
+                  <div className="text-[20px] font-semibold tabular-nums text-fg-secondary impact:font-impact impact:text-[32px] impact:font-normal impact:leading-none impact:tracking-wide impact:text-foreground">
                     {formatPrice(totalPrice)}
                   </div>
                   {product.isPromo && (
-                    <span className="text-xs font-semibold text-primary">
+                    <span className="text-xs font-semibold text-primary impact:rounded-[2px] impact:bg-primary impact:px-1.5 impact:py-0.5 impact:text-[10px] impact:font-black impact:uppercase impact:text-primary-foreground">
                       no PIX
                     </span>
                   )}
@@ -693,7 +694,7 @@ const ProductPage = () => {
                 <button
                   type="button"
                   onClick={handleRemoveFromCart}
-                  className="w-full rounded-xl bg-destructive px-6 py-3.5 text-base font-bold text-destructive-foreground transition-colors hover:bg-destructive/90"
+                  className="w-full rounded-xl bg-destructive px-6 py-3.5 text-base font-bold impact:rounded-[3px] impact:font-extrabold impact:uppercase impact:tracking-wide text-destructive-foreground transition-colors hover:bg-destructive/90"
                 >
                   Remover do carrinho
                 </button>
@@ -705,7 +706,7 @@ const ProductPage = () => {
                 <button
                   type="button"
                   onClick={handleBackToStore}
-                  className="w-full rounded-xl border border-primary px-6 py-3 text-center text-base font-medium text-primary"
+                  className="w-full rounded-xl border border-primary px-6 py-3 text-center text-base font-medium text-primary impact:rounded-[3px] impact:border-2 impact:border-foreground impact:font-extrabold impact:uppercase impact:tracking-wide impact:text-foreground"
                 >
                   Voltar pra loja
                 </button>
@@ -733,35 +734,35 @@ const ProductPage = () => {
 
             <div className="max-w-[420px] pt-16">
               {product.category && (
-                <span className="mb-2 block text-sm font-semibold uppercase tracking-wider text-primary">
+                <span className="mb-2 block text-sm font-semibold uppercase tracking-wider text-primary impact:inline-block impact:rounded-[3px] impact:bg-primary impact:px-2 impact:py-0.5 impact:text-[11px] impact:font-black impact:text-primary-foreground">
                   {product.category}
                 </span>
               )}
-              <h1 className="font-display text-[27px] font-semibold leading-[1.15] text-fg-secondary">
+              <h1 className="font-display text-[27px] font-semibold leading-[1.15] text-fg-secondary impact:font-impact impact:text-[40px] impact:font-normal impact:uppercase impact:leading-[1.05] impact:tracking-wide impact:text-foreground">
                 {product.name}
               </h1>
 
               <div className="mt-6 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3 rounded-full border border-border-subtle bg-surface-muted px-5 py-2.5 text-fg-secondary">
+                <div className="flex items-center gap-3 rounded-full border border-border-subtle bg-surface-muted px-5 py-2.5 text-fg-secondary impact:gap-1 impact:rounded-[3px] impact:border-0 impact:bg-foreground impact:p-1 impact:text-background impact:tabular-nums">
                   <button
                     type="button"
                     onClick={handleDecreaseQuantity}
-                    className="text-fg-tertiary transition-colors hover:text-fg-secondary"
+                    className="text-fg-tertiary transition-colors hover:text-fg-secondary impact:flex impact:h-9 impact:w-9 impact:items-center impact:justify-center impact:rounded-[2px] impact:bg-background/15 impact:text-background impact:hover:text-background"
                     aria-label="Diminuir quantidade"
                   >
-                    <span className="text-base">−</span>
+                    <span className="text-base impact:text-lg impact:leading-none">−</span>
                   </button>
-                  <span className="min-w-4 text-center text-lg tabular-nums">{quantity}</span>
+                  <span className="min-w-4 text-center text-lg tabular-nums impact:min-w-8 impact:font-impact impact:text-xl impact:leading-none">{quantity}</span>
                   <button
                     type="button"
                     disabled={isAtLimit}
                     onClick={handleIncreaseQuantity}
-                    className={`transition-colors ${isAtLimit ? "text-fg-subtle cursor-not-allowed opacity-50" : "text-fg-tertiary hover:text-fg-secondary"}`}
+                    className={`transition-colors impact:flex impact:h-9 impact:w-9 impact:items-center impact:justify-center impact:rounded-[2px] ${isAtLimit ? "text-fg-subtle cursor-not-allowed opacity-50 impact:bg-background/10" : "text-fg-tertiary hover:text-fg-secondary impact:bg-primary impact:text-primary-foreground impact:hover:text-primary-foreground"}`}
                     aria-label="Aumentar quantidade"
                   >
-                    <span className="text-base">+</span>
+                    <span className="text-base impact:text-lg impact:leading-none">+</span>
                   </button>
-                  <span className="text-sm text-fg-subtle">un</span>
+                  <span className="text-sm text-fg-subtle impact:pr-2 impact:text-[11px] impact:font-bold impact:uppercase impact:text-background/60">un</span>
                 </div>
 
                 <div className="flex flex-col items-end">
@@ -771,11 +772,11 @@ const ProductPage = () => {
                     </span>
                   )}
                   <div className="flex items-baseline gap-2">
-                    <div className="text-[28px] font-semibold tabular-nums text-fg-secondary">
+                    <div className="text-[28px] font-semibold tabular-nums text-fg-secondary impact:font-impact impact:text-[44px] impact:font-normal impact:leading-none impact:tracking-wide impact:text-foreground">
                       {formatPrice(totalPrice)}
                     </div>
                     {product.isPromo && (
-                      <span className="text-sm font-semibold text-primary">
+                      <span className="text-sm font-semibold text-primary impact:rounded-[2px] impact:bg-primary impact:px-1.5 impact:py-0.5 impact:text-[10px] impact:font-black impact:uppercase impact:text-primary-foreground">
                         no PIX
                       </span>
                     )}
@@ -841,7 +842,7 @@ const ProductPage = () => {
                   <button
                     type="button"
                     onClick={() => setShowNotificationModal(true)}
-                    className="flex w-full items-center justify-center gap-2 rounded-lg px-6 py-3.5 text-base font-bold text-white shadow-sm transition-colors" style={{ backgroundColor: '#ea580c' }} onMouseOver={e => (e.currentTarget.style.backgroundColor='#c2410c')} onMouseOut={e => (e.currentTarget.style.backgroundColor='#ea580c')}
+                    className="flex w-full items-center justify-center gap-2 rounded-lg px-6 py-3.5 text-base font-bold impact:rounded-[3px] impact:font-extrabold impact:uppercase impact:tracking-wide text-white shadow-sm transition-colors" style={{ backgroundColor: '#ea580c' }} onMouseOver={e => (e.currentTarget.style.backgroundColor='#c2410c')} onMouseOut={e => (e.currentTarget.style.backgroundColor='#ea580c')}
                   >
                     <BellRing className="h-5 w-5" />
                     Avise-me quando chegar
@@ -851,7 +852,7 @@ const ProductPage = () => {
                     type="button"
                     onClick={handleAddOrUpdateCart}
                     disabled={!canAddToCart || isUnavailable || isCombinationUnavailable}
-                    className={`w-full rounded-lg px-6 py-3.5 text-base font-bold transition-colors ${
+                    className={`w-full rounded-lg px-6 py-3.5 text-base font-bold impact:rounded-[3px] impact:font-extrabold impact:uppercase impact:tracking-wide transition-colors ${
                       !canAddToCart || isUnavailable || isCombinationUnavailable
                         ? "cursor-not-allowed bg-muted text-muted-foreground"
                         : "bg-primary text-primary-foreground hover:bg-primary/90"
@@ -865,7 +866,7 @@ const ProductPage = () => {
                   <button
                     type="button"
                     onClick={handleRemoveFromCart}
-                    className="w-full rounded-lg bg-destructive px-6 py-3.5 text-base font-bold text-destructive-foreground transition-colors hover:bg-destructive/90"
+                    className="w-full rounded-lg bg-destructive px-6 py-3.5 text-base font-bold impact:rounded-[3px] impact:font-extrabold impact:uppercase impact:tracking-wide text-destructive-foreground transition-colors hover:bg-destructive/90"
                   >
                     Remover do carrinho
                   </button>
@@ -873,7 +874,7 @@ const ProductPage = () => {
                   <button
                     type="button"
                     onClick={handleBackToStore}
-                    className="w-full rounded-lg border border-primary px-6 py-3 text-base font-medium text-primary"
+                    className="w-full rounded-lg border border-primary px-6 py-3 text-base font-medium text-primary impact:rounded-[3px] impact:border-2 impact:border-foreground impact:font-extrabold impact:uppercase impact:tracking-wide impact:text-foreground"
                   >
                     Voltar pra loja
                   </button>
@@ -901,7 +902,7 @@ const ProductPage = () => {
           <button
             type="button"
             onClick={() => setShowNotificationModal(true)}
-            className="flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-base font-bold text-white shadow-sm transition-colors" style={{ backgroundColor: '#ea580c' }} onMouseOver={e => (e.currentTarget.style.backgroundColor='#c2410c')} onMouseOut={e => (e.currentTarget.style.backgroundColor='#ea580c')}
+            className="flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-base font-bold impact:rounded-[3px] impact:font-extrabold impact:uppercase impact:tracking-wide text-white shadow-sm transition-colors" style={{ backgroundColor: '#ea580c' }} onMouseOver={e => (e.currentTarget.style.backgroundColor='#c2410c')} onMouseOut={e => (e.currentTarget.style.backgroundColor='#ea580c')}
           >
             <BellRing className="h-5 w-5" />
             Avise-me quando chegar
@@ -911,7 +912,7 @@ const ProductPage = () => {
             type="button"
             onClick={handleAddOrUpdateCart}
             disabled={!canAddToCart || isUnavailable || isCombinationUnavailable}
-            className={`w-full rounded-xl px-6 py-3.5 text-base font-bold transition-colors ${
+            className={`w-full rounded-xl px-6 py-3.5 text-base font-bold impact:rounded-[3px] impact:font-extrabold impact:uppercase impact:tracking-wide transition-colors ${
               !canAddToCart || isUnavailable || isCombinationUnavailable
                 ? "cursor-not-allowed bg-muted text-muted-foreground"
                 : "bg-primary text-primary-foreground hover:bg-primary/90"
@@ -922,7 +923,13 @@ const ProductPage = () => {
         )}
       </div>
 
-      <SiteFooter />
+      {isImpactTemplate(settings?.templateId) ? (
+        <div className={`mt-4 bg-ink md:pb-0 [&>footer]:mt-0 ${mobileBottom}`}>
+          <SiteFooter />
+        </div>
+      ) : (
+        <SiteFooter />
+      )}
       {showNotificationModal && product && (
         <StockNotificationModal
           isOpen={showNotificationModal}

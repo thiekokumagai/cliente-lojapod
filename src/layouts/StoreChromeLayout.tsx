@@ -16,6 +16,7 @@ import StoreNotFound from "@/components/StoreNotFound";
 import StoreOffline from "@/components/StoreOffline";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
 import { applyStoreFavicon } from "@/hooks/useStoreFavicon";
+import { applyStoreTemplate } from "@/lib/store-template";
 import { getApiBaseUrl } from "@/services/api";
 import { buildImageUrl } from "@/utils/image-url";
 import { io } from "socket.io-client";
@@ -92,6 +93,7 @@ const StoreChromeLayout = () => {
     }
 
     applyStoreFavicon(settings.faviconUrl);
+    applyStoreTemplate(settings.templateId);
 
     // Aplicação dinâmica de cores primária e secundária do tema
     if (settings.primaryColor) {

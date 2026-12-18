@@ -68,19 +68,19 @@ const ProductOrderBumpGroup = ({ lines, selection, onChange }: ProductOrderBumpG
         );
 
         return (
-          <section key={group.title} className="space-y-3" aria-labelledby={headingId} data-testid="product-order-bump-section">
-            <div className="flex items-center justify-between gap-3">
-              <h3 id={headingId} className="text-base font-semibold text-foreground">
+          <section key={group.title} className="space-y-3 impact:space-y-0 impact:overflow-hidden impact:rounded-md impact:bg-card impact:shadow-card" aria-labelledby={headingId} data-testid="product-order-bump-section">
+            <div className="flex items-center justify-between gap-3 impact:bg-foreground impact:px-3 impact:py-2.5 impact:text-background">
+              <h3 id={headingId} className="text-base font-semibold text-foreground impact:text-sm impact:font-extrabold impact:uppercase impact:tracking-[0.12em] impact:text-background">
                 {group.title}
               </h3>
               {count > 0 && (
-                <span className="shrink-0 text-sm font-semibold tabular-nums text-muted-foreground" aria-live="polite">
+                <span className="shrink-0 text-sm font-semibold tabular-nums text-muted-foreground impact:rounded-[3px] impact:bg-primary impact:px-2 impact:py-0.5 impact:text-[11px] impact:font-black impact:uppercase impact:text-primary-foreground" aria-live="polite">
                   {count} {count === 1 ? "selecionado" : "selecionados"}
                 </span>
               )}
             </div>
 
-            <ul className="divide-y divide-border/50" aria-label={`Sugestões: ${group.title}`}>
+            <ul className="divide-y divide-border/50 impact:px-3" aria-label={`Sugestões: ${group.title}`}>
               {group.offers.map((offer) => {
                 const offerLines = linesOf(offer);
                 const isVariation = offer.product.hasVariations;
@@ -93,7 +93,7 @@ const ProductOrderBumpGroup = ({ lines, selection, onChange }: ProductOrderBumpG
 
                 return (
                   <li key={offer.bumpId} className="flex items-center gap-3 py-3">
-                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-muted">
+                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-muted impact:rounded-[3px]">
                       {offer.product.imageUrl ? (
                         <img
                           src={buildImageUrl(offer.product.imageUrl)}
@@ -108,9 +108,9 @@ const ProductOrderBumpGroup = ({ lines, selection, onChange }: ProductOrderBumpG
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <h4 className="line-clamp-2 text-sm font-medium leading-5 text-foreground">{offer.product.title}</h4>
+                      <h4 className="line-clamp-2 text-sm font-medium leading-5 text-foreground impact:font-bold">{offer.product.title}</h4>
                       <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5">
-                        <span className="text-sm font-semibold tabular-nums" style={PRICE_STYLE}>{formatPrice(price)}</span>
+                        <span className="text-sm font-semibold tabular-nums impact:font-impact impact:text-xl impact:font-normal impact:leading-none impact:tracking-wide" style={PRICE_STYLE}>{formatPrice(price)}</span>
                         {offer.product.hasDiscount && original > price && (
                           <span className="text-xs text-muted-foreground line-through">{formatPrice(original)}</span>
                         )}
@@ -124,7 +124,7 @@ const ProductOrderBumpGroup = ({ lines, selection, onChange }: ProductOrderBumpG
                               type="button"
                               onClick={() => onChange(decrease(selection, l.key))}
                               aria-label={`Tirar um ${offer.product.title} (${l.variation})`}
-                              className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary"
+                              className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary impact:rounded-[3px] impact:bg-primary impact:text-[11px] impact:font-extrabold impact:uppercase impact:text-primary-foreground"
                             >
                               {l.variation} ×{selection[l.key]}
                               <X className="h-3 w-3" aria-hidden="true" />
@@ -135,16 +135,16 @@ const ProductOrderBumpGroup = ({ lines, selection, onChange }: ProductOrderBumpG
                     </div>
 
                     {quickLine && quickQty > 0 ? (
-                      <div className="flex h-10 shrink-0 items-center gap-2 rounded-xl bg-primary px-1.5 text-primary-foreground">
+                      <div className="flex h-10 shrink-0 items-center gap-2 rounded-xl bg-primary px-1.5 text-primary-foreground impact:gap-1.5 impact:rounded-[3px] impact:bg-foreground impact:px-1 impact:text-background">
                         <button
                           type="button"
                           onClick={() => onChange(decrease(selection, quickLine.key))}
                           aria-label={`Diminuir ${offer.product.title}`}
-                          className="flex h-7 w-7 items-center justify-center rounded-full bg-primary-foreground/20"
+                          className="flex h-7 w-7 items-center justify-center rounded-full bg-primary-foreground/20 impact:h-8 impact:w-8 impact:rounded-[2px] impact:bg-background/15"
                         >
                           <Minus className="h-4 w-4" aria-hidden="true" />
                         </button>
-                        <span className="min-w-5 text-center text-sm font-semibold tabular-nums" aria-live="polite">
+                        <span className="min-w-5 text-center text-sm font-semibold tabular-nums impact:font-impact impact:text-lg impact:font-normal impact:leading-none" aria-live="polite">
                           {quickQty}
                         </span>
                         <button
@@ -152,7 +152,7 @@ const ProductOrderBumpGroup = ({ lines, selection, onChange }: ProductOrderBumpG
                           disabled={!canIncrease(selection, quickLine, inCart(quickLine))}
                           onClick={() => add(quickLine)}
                           aria-label={`Adicionar ${offer.product.title}`}
-                          className="flex h-7 w-7 items-center justify-center rounded-full bg-primary-foreground/20 disabled:cursor-not-allowed disabled:bg-muted/40 disabled:text-muted-foreground disabled:opacity-50"
+                          className="flex h-7 w-7 items-center justify-center rounded-full bg-primary-foreground/20 impact:h-8 impact:w-8 impact:rounded-[2px] impact:bg-primary impact:text-primary-foreground disabled:cursor-not-allowed disabled:bg-muted/40 disabled:text-muted-foreground disabled:opacity-50"
                         >
                           <Plus className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -161,7 +161,7 @@ const ProductOrderBumpGroup = ({ lines, selection, onChange }: ProductOrderBumpG
                         type="button"
                         disabled={!canAddAny}
                         onClick={() => (isVariation ? setChoosing(offer) : add(quickLine))}
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md transition-transform hover:scale-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md transition-transform hover:scale-110 active:scale-95 impact:h-10 impact:w-10 impact:rounded-[3px] impact:shadow-none impact:hover:scale-100 disabled:cursor-not-allowed disabled:opacity-40"
                         aria-label={`Adicionar ${offer.product.title}`}
                       >
                         <Plus className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />

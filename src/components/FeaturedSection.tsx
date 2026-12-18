@@ -1,5 +1,7 @@
 import ProductCard from "./ProductCard";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { isImpactTemplate } from "@/lib/store-template";
+import ImpactSectionHeader from "@/components/impact/ImpactSectionHeader";
 import { useCart } from "@/contexts/CartContext";
 import { useProducts, useCategories } from "@/hooks/useProducts";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
@@ -109,9 +111,46 @@ const FeaturedSection = () => {
 
   if (visibleProducts.length === 0) return null;
 
+  const isImpact = isImpactTemplate(settings?.templateId);
+  const featuredTitle = normalizedSearch
+    ? "Destaques Encontrados"
+    : selectedCategory
+      ? `${selectedCategory} em Destaque`
+      : "Produtos em Destaque";
+
   return (
     <section id="destaques" className="py-8 md:py-12 my-4">
       <div className="mx-auto max-w-7xl px-4 md:px-8">
+        {isImpact && (
+          <ImpactSectionHeader
+            icon={Sparkles}
+            title={featuredTitle}
+            subtitle="Seleção especial dos nossos favoritos"
+            actions={
+              visibleProducts.length > 1 ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={scrollPrev}
+                    className="flex h-9 w-9 items-center justify-center rounded-md bg-background text-foreground active:scale-95"
+                    aria-label="Anterior"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={scrollNext}
+                    className="flex h-9 w-9 items-center justify-center rounded-md bg-background text-foreground active:scale-95"
+                    aria-label="Próximo"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                </>
+              ) : undefined
+            }
+          />
+        )}
+        {!isImpact && (
         <div className="flex items-center justify-between">
           <div>
             <h2 className="font-display text-2xl font-bold text-foreground md:text-3xl">
@@ -147,8 +186,9 @@ const FeaturedSection = () => {
             </div>
           )}
         </div>
+        )}
 
-        <div className="mt-6 overflow-hidden">
+        <div className="mt-6 overflow-hidden impact:mt-5">
           <div
             ref={scrollContainerRef}
             className="flex items-stretch gap-3 overflow-x-auto py-1 scroll-smooth snap-x snap-mandatory overscroll-x-contain [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden will-change-scroll transform-gpu"

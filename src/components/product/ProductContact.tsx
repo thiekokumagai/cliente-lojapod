@@ -46,7 +46,7 @@ const ProductContact = ({ isDesktop = false, productName }: ProductContactProps)
           onClick={handleClick}
           target="_blank"
           rel="noopener noreferrer"
-          className="mx-auto mt-3 inline-flex rounded-xl border border-primary px-5 py-2.5 text-base text-primary cursor-pointer"
+          className="mx-auto mt-3 inline-flex rounded-xl border border-primary px-5 py-2.5 text-base text-primary cursor-pointer impact:rounded-[3px] impact:border-2 impact:border-foreground impact:text-sm impact:font-extrabold impact:uppercase impact:tracking-wide impact:text-foreground"
         >
           Falar com o vendedor
         </a>
@@ -62,7 +62,7 @@ const ProductContact = ({ isDesktop = false, productName }: ProductContactProps)
         onClick={handleClick}
         target="_blank"
         rel="noopener noreferrer"
-        className="mx-auto mt-3 inline-flex rounded-xl border border-primary px-5 py-2.5 text-base text-primary cursor-pointer"
+        className="mx-auto mt-3 inline-flex rounded-xl border border-primary px-5 py-2.5 text-base text-primary cursor-pointer impact:rounded-[3px] impact:border-2 impact:border-foreground impact:text-sm impact:font-extrabold impact:uppercase impact:tracking-wide impact:text-foreground"
       >
         <MessageCircle className="mr-2 h-4 w-4" />
         Falar com o vendedor

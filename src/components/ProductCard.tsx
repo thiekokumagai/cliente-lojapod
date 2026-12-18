@@ -7,6 +7,7 @@ import ProductVariationModal from "@/components/ProductVariationModal";
 import ProductDetailsModal from "@/components/ProductDetailsModal";
 import { StockNotificationModal } from "@/components/StockNotificationModal";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
+import { isImpactTemplate } from "@/lib/store-template";
 import ServesIndicator from "@/components/product/ServesIndicator";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useComboVariationFlow } from "@/hooks/useComboVariationFlow";
@@ -40,6 +41,7 @@ const saveScrollPosition = () => {
 const ProductCard = ({ product, index, priority, isBestSeller }: ProductCardProps) => {
   const isMobile = useIsMobile();
   const { data: storeSettings } = useStoreSettings();
+  const isImpact = isImpactTemplate(storeSettings?.templateId);
   const { items, addToCart, updateQuantity, removeFromCart } = useCart();
   const [selectedVariation, setSelectedVariation] = useState<string | null>(null);
   const [showVariationModal, setShowVariationModal] = useState(false);
@@ -231,9 +233,9 @@ const ProductCard = ({ product, index, priority, isBestSeller }: ProductCardProp
 
   const cardContent = (
     <>
-      <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-surface-subtle">
+      <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-surface-subtle impact:rounded-[2px] impact:bg-muted">
         {isUnavailable ? (
-          <span className="absolute top-2 left-2 z-10 inline-flex items-center px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] sm:text-[11px] font-black uppercase tracking-wider shadow-sm">
+          <span className="absolute top-2 left-2 z-10 inline-flex items-center px-2 py-0.5 rounded-md bg-rose-600 impact:left-0 impact:rounded-none impact:rounded-r-[2px] impact:bg-foreground text-white text-[10px] sm:text-[11px] font-black uppercase tracking-wider shadow-sm">
             Esgotado
           </span>
         ) : isBestSeller ? (
@@ -247,7 +249,7 @@ const ProductCard = ({ product, index, priority, isBestSeller }: ProductCardProp
           />
         ) : null}
         {discountPercentage > 0 && !isUnavailable && (
-          <span className="absolute right-2 top-2 z-10 rounded-full bg-[#DE2839] px-2 py-0.5 text-[10px] font-bold text-white shadow-xs pointer-events-none">
+          <span className="absolute right-2 top-2 z-10 rounded-full bg-[#DE2839] px-2 py-0.5 text-[10px] font-bold text-white shadow-xs pointer-events-none impact:right-0 impact:top-0 impact:rounded-none impact:rounded-bl-md impact:bg-primary impact:pb-1 impact:pt-0.5 impact:font-impact impact:text-lg impact:font-normal impact:leading-none impact:tracking-wide impact:text-primary-foreground impact:shadow-none sm:impact:text-xl">
             -{discountPercentage}%
           </span>
         )}
@@ -266,22 +268,25 @@ const ProductCard = ({ product, index, priority, isBestSeller }: ProductCardProp
             Sem imagem
           </div>
         )}
+        {isImpact && <div className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-black/10" />}
       </div>
 
-      <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-        {product.category}
-      </p>
-      <h3 className="mt-1 font-display text-base font-semibold leading-tight text-foreground line-clamp-2">
-        {product.name}
-      </h3>
+      <div className="impact:px-1 sm:impact:px-0">
+        <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground impact:mt-2.5 impact:text-[10px] impact:font-extrabold impact:tracking-[0.14em] impact:text-primary sm:impact:mt-3 sm:impact:text-[11px]">
+          {product.category}
+        </p>
+        <h3 className="mt-1 font-display text-base font-semibold leading-tight text-foreground line-clamp-2 impact:mt-0.5 impact:text-[15px] impact:font-bold impact:leading-snug sm:impact:mt-1 sm:impact:text-base sm:impact:leading-tight">
+          {product.name}
+        </h3>
+      </div>
       <ServesIndicator servesCount={product.servesCount} servesLabel={product.servesLabel} show={isFoodStore} size="sm" className="mt-1.5" />
     </>
   );
 
   return (
     <>
-      <div className="group relative flex flex-col justify-between w-full h-full overflow-hidden rounded-2xl bg-card p-4 transition-shadow [@media(hover:hover)]:hover:shadow-md border border-border">
-        <div>
+      <div className="group relative flex flex-col justify-between w-full h-full overflow-hidden rounded-2xl bg-card p-4 transition-shadow [@media(hover:hover)]:hover:shadow-md border border-border impact:rounded-md impact:border-black/5 impact:p-2 impact:shadow-card impact:transition-[transform,box-shadow] impact:duration-200 sm:impact:p-2.5 [@media(hover:hover)]:impact:hover:-translate-y-1 [@media(hover:hover)]:impact:hover:shadow-card-hover">
+        <div className="impact:flex impact:flex-1 impact:flex-col">
           {isMobile ? (
             <button
               type="button"
@@ -314,7 +319,7 @@ const ProductCard = ({ product, index, priority, isBestSeller }: ProductCardProp
                     {group.options.map((option) => (
                       <span
                         key={option.label}
-                        className={`rounded-full border px-2.5 py-1 text-[11px] font-medium ${
+                        className={`rounded-full border px-2.5 py-1 text-[11px] font-medium impact:rounded-[3px] impact:px-2 impact:py-0.5 impact:font-bold ${
                           option.available
                             ? "border-border text-foreground"
                             : "border-border text-muted-foreground line-through opacity-60"
@@ -328,7 +333,7 @@ const ProductCard = ({ product, index, priority, isBestSeller }: ProductCardProp
               ))}
 
               {hasVariationInCart && (
-                <div className="mt-3 flex items-center gap-1.5 rounded-lg bg-primary/10 px-2.5 py-2 text-xs font-medium text-primary">
+                <div className="mt-3 flex items-center gap-1.5 rounded-lg bg-primary/10 px-2.5 py-2 text-xs font-medium text-primary impact:rounded-[3px] impact:font-bold">
                   <CheckCircle2 className="h-4 w-4 shrink-0" />
                   <span>
                     Adicionado ao carrinho ({variationQuantityInCart} {variationQuantityInCart === 1 ? "item" : "itens"})
@@ -339,7 +344,7 @@ const ProductCard = ({ product, index, priority, isBestSeller }: ProductCardProp
           )}
 
           {isComboInCart && (
-            <div className="mt-3 flex items-center gap-1.5 rounded-lg bg-primary/10 px-2.5 py-2 text-xs font-medium text-primary">
+            <div className="mt-3 flex items-center gap-1.5 rounded-lg bg-primary/10 px-2.5 py-2 text-xs font-medium text-primary impact:rounded-[3px] impact:font-bold">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>
                 Adicionado ao carrinho ({comboQuantityInCart} {comboQuantityInCart === 1 ? "item" : "itens"})
@@ -348,21 +353,21 @@ const ProductCard = ({ product, index, priority, isBestSeller }: ProductCardProp
           )}
         </div>
 
-        <div className="mt-4 min-h-[62px]">
+        <div className="mt-4 min-h-[62px] impact:mt-auto impact:min-h-[56px] impact:px-1 impact:pt-3 impact:tabular-nums sm:impact:min-h-[62px] sm:impact:px-0 sm:impact:pt-4">
           {product.oldPrice && (
-            <span className="block text-xs text-muted-foreground line-through">
+            <span className="block text-xs text-muted-foreground line-through impact:font-medium">
               {formatPrice(product.oldPrice)}
             </span>
           )}
           <div className="flex items-baseline gap-1.5 flex-wrap">
             <p
-              className="text-lg font-bold leading-tight"
-              style={{ color: "var(--price-color, var(--primary-custom, #dc2626))" }}
+              className="text-lg font-bold leading-tight impact:font-impact impact:text-[26px] impact:font-normal impact:leading-none impact:tracking-wide impact:text-foreground sm:impact:text-[30px]"
+              style={isImpact ? undefined : { color: "var(--price-color, var(--primary-custom, #dc2626))" }}
             >
               {formatPrice(product.price)}
             </p>
             {product.isPromo && (
-              <span className="text-xs font-semibold text-primary">
+              <span className="text-xs font-semibold text-primary impact:rounded-[2px] impact:bg-primary impact:px-1.5 impact:py-0.5 impact:text-[10px] impact:font-black impact:uppercase impact:tracking-wider impact:text-primary-foreground">
                 no PIX
               </span>
             )}
@@ -375,7 +380,7 @@ const ProductCard = ({ product, index, priority, isBestSeller }: ProductCardProp
               <button
                 type="button"
                 onClick={() => setShowNotificationModal(true)}
-                className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-xs font-semibold text-white shadow-xs transition-colors bg-[#ea580c] [@media(hover:hover)]:hover:bg-[#c2410c] active:bg-[#9a3412]"
+                className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-xs font-semibold impact:rounded-[3px] impact:text-[13px] impact:font-extrabold impact:uppercase impact:tracking-wide text-white shadow-xs transition-colors bg-[#ea580c] [@media(hover:hover)]:hover:bg-[#c2410c] active:bg-[#9a3412]"
               >
                 <BellRing className="h-4 w-4" />
                 Avise-me quando chegar
@@ -384,29 +389,29 @@ const ProductCard = ({ product, index, priority, isBestSeller }: ProductCardProp
               <button
                 type="button"
                 disabled
-                className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold bg-muted text-muted-foreground cursor-not-allowed"
+                className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold impact:rounded-[3px] impact:text-[13px] impact:font-extrabold impact:uppercase impact:tracking-wide bg-muted text-muted-foreground cursor-not-allowed"
               >
                 Esgotado
               </button>
             )
           ) : isComboInCart ? (
-            <div className="mt-2 flex h-12 items-center justify-between rounded-xl bg-primary px-4 text-primary-foreground">
+            <div className="mt-2 flex h-12 items-center justify-between rounded-xl bg-primary px-4 text-primary-foreground impact:h-11 impact:rounded-[3px] impact:bg-foreground impact:px-2 impact:tabular-nums sm:impact:h-12 sm:impact:px-3">
               <button
                 type="button"
                 onClick={handleDecreaseCombo}
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-primary-foreground/20"
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-primary-foreground/20 impact:h-8 impact:w-8 impact:rounded-[2px] impact:bg-primary-foreground/15"
                 aria-label="Diminuir quantidade do combo"
               >
                 <Minus className="h-4 w-4" />
               </button>
 
-              <span className="text-base font-semibold">{comboQuantityInCart}</span>
+              <span className="text-base font-semibold impact:font-impact impact:text-xl impact:font-normal impact:leading-none">{comboQuantityInCart}</span>
 
               <button
                 type="button"
                 disabled={isAtLimit}
                 onClick={handleIncreaseCombo}
-                className={`flex h-7 w-7 items-center justify-center rounded-full ${isAtLimit ? "bg-muted/40 text-muted-foreground opacity-50 cursor-not-allowed" : "bg-primary-foreground/20"}`}
+                className={`flex h-7 w-7 items-center justify-center rounded-full impact:h-8 impact:w-8 impact:rounded-[2px] ${isAtLimit ? "bg-muted/40 text-muted-foreground opacity-50 cursor-not-allowed" : "bg-primary-foreground/20"}`}
                 aria-label="Aumentar quantidade do combo"
               >
                 <Plus className="h-4 w-4" />
@@ -416,7 +421,7 @@ const ProductCard = ({ product, index, priority, isBestSeller }: ProductCardProp
             <button
               type="button"
               onClick={handleBuy}
-              className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold bg-primary text-primary-foreground"
+              className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold impact:h-11 impact:gap-1.5 impact:rounded-[3px] impact:px-3 impact:text-[13px] impact:font-extrabold impact:uppercase impact:tracking-wide impact:transition-colors sm:impact:h-12 sm:impact:text-sm bg-primary text-primary-foreground [@media(hover:hover)]:impact:hover:bg-foreground"
             >
               <ShoppingCart className="h-4 w-4" />
               Comprar Combo
@@ -427,7 +432,7 @@ const ProductCard = ({ product, index, priority, isBestSeller }: ProductCardProp
             <button
               type="button"
               onClick={() => setShowNotificationModal(true)}
-              className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-xs font-semibold text-white shadow-xs transition-colors bg-[#ea580c] [@media(hover:hover)]:hover:bg-[#c2410c] active:bg-[#9a3412]"
+              className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-xs font-semibold impact:rounded-[3px] impact:text-[13px] impact:font-extrabold impact:uppercase impact:tracking-wide text-white shadow-xs transition-colors bg-[#ea580c] [@media(hover:hover)]:hover:bg-[#c2410c] active:bg-[#9a3412]"
             >
               <BellRing className="h-4 w-4" />
               Avise-me quando chegar
@@ -436,7 +441,7 @@ const ProductCard = ({ product, index, priority, isBestSeller }: ProductCardProp
             <button
               type="button"
               disabled
-              className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold bg-muted text-muted-foreground cursor-not-allowed"
+              className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold impact:rounded-[3px] impact:text-[13px] impact:font-extrabold impact:uppercase impact:tracking-wide bg-muted text-muted-foreground cursor-not-allowed"
             >
               Esgotado
             </button>
@@ -445,7 +450,7 @@ const ProductCard = ({ product, index, priority, isBestSeller }: ProductCardProp
           <button
             type="button"
             onClick={handleBuy}
-            className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold bg-primary text-primary-foreground"
+            className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold impact:h-11 impact:gap-1.5 impact:rounded-[3px] impact:px-3 impact:text-[13px] impact:font-extrabold impact:uppercase impact:tracking-wide impact:transition-colors sm:impact:h-12 sm:impact:text-sm bg-primary text-primary-foreground [@media(hover:hover)]:impact:hover:bg-foreground"
           >
             <ShoppingCart className="h-4 w-4" />
             {customQuantityInCart > 0
@@ -456,29 +461,29 @@ const ProductCard = ({ product, index, priority, isBestSeller }: ProductCardProp
           <button
             type="button"
             onClick={handleBuy}
-            className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold bg-primary text-primary-foreground"
+            className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold impact:h-11 impact:gap-1.5 impact:rounded-[3px] impact:px-3 impact:text-[13px] impact:font-extrabold impact:uppercase impact:tracking-wide impact:transition-colors sm:impact:h-12 sm:impact:text-sm bg-primary text-primary-foreground [@media(hover:hover)]:impact:hover:bg-foreground"
           >
             <ShoppingCart className="h-4 w-4" />
             {hasVariationInCart ? "Adicionar mais" : "Comprar"}
           </button>
         ) : quantityInCart > 0 ? (
-          <div className="mt-2 flex h-12 items-center justify-between rounded-xl bg-primary px-4 text-primary-foreground">
+          <div className="mt-2 flex h-12 items-center justify-between rounded-xl bg-primary px-4 text-primary-foreground impact:h-11 impact:rounded-[3px] impact:bg-foreground impact:px-2 impact:tabular-nums sm:impact:h-12 sm:impact:px-3">
             <button
               type="button"
               onClick={handleDecrease}
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-primary-foreground/20"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-primary-foreground/20 impact:h-8 impact:w-8 impact:rounded-[2px] impact:bg-primary-foreground/15"
               aria-label="Diminuir quantidade"
             >
               <Minus className="h-4 w-4" />
             </button>
 
-            <span className="text-base font-semibold">{quantityInCart}</span>
+            <span className="text-base font-semibold impact:font-impact impact:text-xl impact:font-normal impact:leading-none">{quantityInCart}</span>
 
             <button
               type="button"
               disabled={isAtLimit}
               onClick={handleIncrease}
-              className={`flex h-7 w-7 items-center justify-center rounded-full ${isAtLimit ? "bg-muted/40 text-muted-foreground opacity-50 cursor-not-allowed" : "bg-primary-foreground/20"}`}
+              className={`flex h-7 w-7 items-center justify-center rounded-full impact:h-8 impact:w-8 impact:rounded-[2px] ${isAtLimit ? "bg-muted/40 text-muted-foreground opacity-50 cursor-not-allowed" : "bg-primary-foreground/20"}`}
               aria-label="Aumentar quantidade"
             >
               <Plus className="h-4 w-4" />
@@ -488,7 +493,7 @@ const ProductCard = ({ product, index, priority, isBestSeller }: ProductCardProp
           <button
             type="button"
             onClick={handleBuy}
-            className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold bg-primary text-primary-foreground"
+            className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold impact:h-11 impact:gap-1.5 impact:rounded-[3px] impact:px-3 impact:text-[13px] impact:font-extrabold impact:uppercase impact:tracking-wide impact:transition-colors sm:impact:h-12 sm:impact:text-sm bg-primary text-primary-foreground [@media(hover:hover)]:impact:hover:bg-foreground"
           >
             <ShoppingCart className="h-4 w-4" />
             Comprar

@@ -176,7 +176,7 @@ export default function ReferralInviteBanner({ className = "" }: ReferralInviteB
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Indique e Ganhe"
-        className="group flex min-h-[4.25rem] w-full items-center gap-3 rounded-2xl border border-border bg-card px-3 py-3 text-left text-card-foreground shadow-sm transition-colors hover:bg-muted/40 sm:px-4"
+        className="group flex min-h-[4.25rem] w-full items-center gap-3 rounded-2xl border border-border bg-card px-3 py-3 text-left text-card-foreground shadow-sm transition-colors hover:bg-muted/40 sm:px-4 impact:rounded-md impact:border-l-4 impact:border-l-primary impact:shadow-card"
       >
         <span
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"

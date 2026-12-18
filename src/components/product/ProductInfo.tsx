@@ -86,18 +86,18 @@ const ProductInfo = ({
         <div key={group.name} className="border-t border-[#ececec] pt-4">
           {isDesktop ? (
             <div className="flex items-center gap-4">
-              <p className="text-sm uppercase tracking-wide text-[#7f7f7f]">
+              <p className="text-sm uppercase tracking-wide text-[#7f7f7f] impact:text-xs impact:font-extrabold impact:tracking-[0.14em] impact:text-foreground">
                 {group.name} :
               </p>
               <div className="h-px flex-1 bg-[#ececec]" />
             </div>
           ) : (
-            <p className="text-sm uppercase tracking-wide text-[#7f7f7f]">
+            <p className="text-sm uppercase tracking-wide text-[#7f7f7f] impact:text-xs impact:font-extrabold impact:tracking-[0.14em] impact:text-foreground">
               {group.name} :
             </p>
           )}
 
-          <div className="mt-3 space-y-3">
+          <div className="mt-3 space-y-3 impact:grid impact:grid-cols-2 impact:gap-2 impact:space-y-0">
             {group.options.map((option) => {
               const isSelected = selections[group.name] === option.label;
               const isAvailable = product
@@ -119,12 +119,16 @@ const ProductInfo = ({
                     onSelectOption(group.name, option.label)
                   }
                   disabled={!isAvailable}
-                  className={`flex items-center gap-3 text-left ${
+                  className={`flex items-center gap-3 text-left impact:min-h-12 impact:justify-center impact:rounded-[3px] impact:border-2 impact:px-3 impact:py-2.5 impact:text-center impact:transition-colors ${
                     isAvailable ? "" : "cursor-not-allowed opacity-50"
+                    } ${
+                    isSelected
+                      ? "impact:border-primary impact:bg-primary"
+                      : "impact:border-border impact:bg-background [@media(hover:hover)]:impact:hover:border-foreground"
                   }`}
                 >
                   <span
-                    className={`h-5 w-5 rounded-full border ${
+                    className={`h-5 w-5 rounded-full border impact:hidden ${
                       isSelected
                         ? "border-primary bg-primary"
                         : isAvailable
@@ -133,9 +137,11 @@ const ProductInfo = ({
                     }`}
                   />
                   <span
-                    className={`text-[16px] ${
+                    className={`text-[16px] impact:text-sm impact:font-bold ${
                       isAvailable
-                        ? "text-[#555555]"
+                        ? isSelected
+                          ? "text-[#555555] impact:text-primary-foreground"
+                          : "text-[#555555] impact:text-foreground"
                         : "text-[#9a9a9a] line-through"
                     }`}
                   >

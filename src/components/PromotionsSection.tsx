@@ -8,6 +8,8 @@ import { useStoreSettings } from "@/hooks/useStoreSettings";
 import { matchesProductSearch } from "@/utils/search";
 import { sortProducts } from "@/utils/sortProducts";
 import { cn } from "@/lib/utils";
+import { isImpactTemplate } from "@/lib/store-template";
+import ImpactSectionHeader from "@/components/impact/ImpactSectionHeader";
 import { useMemo } from "react";
 
 const PromotionsSection = () => {
@@ -98,11 +100,18 @@ const PromotionsSection = () => {
 
   const isMenuExpress = settings?.templateId === "menu-express";
   const isUrban = settings?.templateId === "urban" || settings?.templateId === "urban";
+  const isImpact = isImpactTemplate(settings?.templateId);
+  const promotionsTitle = normalizedSearch
+    ? "Resultados em Promoção"
+    : selectedCategory
+      ? `${selectedCategory} em Promoção`
+      : "Promoções";
 
   return (
     <section id="promocoes" className={isUrban ? "py-4 md:py-6" : "py-8 md:py-12"}>
       <div className={cn(isUrban ? "w-full px-0" : "mx-auto max-w-7xl px-4 md:px-8")}>
-        <div className="flex items-center gap-3 mb-6">
+        {isImpact && <ImpactSectionHeader icon={Flame} title={promotionsTitle} className="mb-5" />}
+        <div className={cn("flex items-center gap-3 mb-6", isImpact && "hidden")}>
           <Flame className="h-6 w-6 text-red-500" />
           <h2 className="font-display text-2xl font-bold text-foreground md:text-3xl">
             {normalizedSearch

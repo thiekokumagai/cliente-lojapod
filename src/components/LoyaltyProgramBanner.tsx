@@ -41,7 +41,7 @@ export default function LoyaltyProgramBanner({ className = "" }: LoyaltyProgramB
     <div className={className}>
       <section
         aria-label="Programa de fidelidade da loja"
-        className="flex min-h-[4.25rem] flex-col justify-center rounded-2xl border border-border bg-card px-3 py-3 text-card-foreground shadow-sm sm:px-4"
+        className="flex min-h-[4.25rem] flex-col justify-center rounded-2xl border border-border bg-card px-3 py-3 text-card-foreground shadow-sm sm:px-4 impact:rounded-md impact:border-l-4 impact:border-l-green-600 impact:shadow-card"
       >
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-600 text-white">

@@ -55,7 +55,7 @@ const ProductDesktopGallery = ({
             Esgotado
           </span>
         ) : isPromo && discount ? (
-          <span className="absolute left-4 top-4 z-10 rounded-full bg-primary px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary-foreground shadow-md">
+          <span className="absolute left-4 top-4 z-10 rounded-full bg-primary px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary-foreground shadow-md impact:rounded-[3px] impact:bg-primary impact:px-2.5 impact:font-impact impact:text-lg impact:font-normal impact:leading-none impact:tracking-wide impact:text-primary-foreground">
             -{discount}%
           </span>
         ) : null}

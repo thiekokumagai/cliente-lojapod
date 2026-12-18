@@ -631,7 +631,7 @@ const ProductDetailsModal = ({
 
         <div
           ref={modalScrollRef}
-          className={`flex-1 overflow-y-auto overscroll-contain ${showPendingBanner ? "pb-36" : "pb-28"}`}
+          className={`flex-1 overflow-y-auto overscroll-contain impact:pb-0 ${showPendingBanner ? "pb-36 md:impact:pb-36" : "pb-28 md:impact:pb-28"}`}
         >
           {gallery.length > 0 && (
             <div className="relative w-full shrink-0 bg-[#f5f5f5]">
@@ -660,7 +660,7 @@ const ProductDetailsModal = ({
                   Esgotado
                 </span>
               ) : discountPercentage > 0 ? (
-                <span className="absolute left-16 top-5 z-10 rounded-full bg-[#DE2839] px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-md">
+                <span className="absolute left-16 top-5 z-10 rounded-full bg-[#DE2839] px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-md impact:rounded-[3px] impact:bg-primary impact:px-2.5 impact:font-impact impact:text-lg impact:font-normal impact:leading-none impact:tracking-wide impact:text-primary-foreground">
                   -{discountPercentage}%
                 </span>
               ) : null}
@@ -685,7 +685,7 @@ const ProductDetailsModal = ({
                   setIsImageModalOpen(true);
                 }}
                 aria-label="Ampliar imagem"
-                className="absolute right-0 top-0 flex h-14 w-14 items-center justify-center rounded-bl-[28px] bg-black/20 text-white backdrop-blur-sm"
+                className="absolute right-0 top-0 flex h-14 w-14 items-center justify-center rounded-bl-[28px] bg-black/20 text-white backdrop-blur-sm impact:rounded-bl-md impact:bg-black/30"
               >
                 <Search className="h-5 w-5" />
               </button>
@@ -699,11 +699,11 @@ const ProductDetailsModal = ({
 
           <div className={`p-5 ${gallery.length === 0 ? "pt-16" : ""}`}>
             {product.category && (
-              <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-primary">
+              <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-primary impact:inline-block impact:rounded-[3px] impact:bg-primary impact:px-2 impact:py-0.5 impact:text-[11px] impact:font-black impact:text-primary-foreground">
                 {product.isCombo ? "Combo Promocional" : product.category}
               </span>
             )}
-            <h3 className="text-xl font-bold text-foreground">{product.name}</h3>
+            <h3 className="text-xl font-bold text-foreground impact:font-impact impact:text-[28px] impact:font-normal impact:uppercase impact:leading-[1.1] impact:tracking-wide">{product.name}</h3>
 
             <ComboItemsSelector
               product={product}
@@ -735,13 +735,13 @@ const ProductDetailsModal = ({
                 </span>
               )}
               <div className="flex flex-wrap items-baseline gap-2">
-                <p className="text-xl font-bold text-primary">
+                <p className="text-xl font-bold text-primary impact:font-impact impact:text-[34px] impact:font-normal impact:leading-none impact:tracking-wide impact:tabular-nums impact:text-foreground">
                   {new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(
                     unitPrice
                   )}
                 </p>
                 {product.isPromo && (
-                  <span className="text-sm font-medium text-[#DE2839]">
+                  <span className="text-sm font-medium text-[#DE2839] impact:rounded-[2px] impact:bg-primary impact:px-1.5 impact:py-0.5 impact:text-[10px] impact:font-black impact:uppercase impact:text-primary-foreground">
                     no PIX
                   </span>
                 )}
@@ -752,9 +752,9 @@ const ProductDetailsModal = ({
               <div className="mt-6 space-y-6">
                 {allGroups.map((group) => (
                   <div key={group.name}>
-                    <div className="mb-3 bg-muted/30 p-3 rounded-lg">
-                      <p className="text-base font-bold text-foreground">{group.name}</p>
-                      <p className="text-sm text-muted-foreground">Escolha 1 opção</p>
+                    <div className="mb-3 bg-muted/30 p-3 rounded-lg impact:mb-2 impact:rounded-[3px] impact:bg-foreground impact:px-3 impact:py-2.5 impact:text-background">
+                      <p className="text-base font-bold text-foreground impact:text-sm impact:font-extrabold impact:uppercase impact:tracking-[0.12em] impact:text-background">{group.name}</p>
+                      <p className="text-sm text-muted-foreground impact:text-xs impact:font-medium impact:text-background/60">Escolha 1 opção</p>
                     </div>
                     <div className="space-y-0 divide-y divide-border/50">
                       {group.options.map((option) => {
@@ -774,14 +774,14 @@ const ProductDetailsModal = ({
                             type="button"
                             onClick={() => isAvailable && quantityInCart === 0 && handleOptionSelect(group.name, option.label)}
                             disabled={!isAvailable || quantityInCart > 0}
-                            className={`flex w-full items-center justify-between py-4 text-left transition-colors ${
+                            className={`flex w-full items-center justify-between py-4 text-left transition-colors impact:border-l-4 ${isSelected ? "impact:border-l-primary impact:bg-primary/5" : "impact:border-l-transparent"} ${
                               isAvailable
                                 ? "hover:bg-muted/50"
                                 : "cursor-not-allowed opacity-50"
                             } ${quantityInCart > 0 && !isSelected ? "opacity-50" : ""}`}
                           >
                             <div>
-                              <p className={`text-base font-medium px-4 ${!isAvailable ? "line-through text-muted-foreground" : "text-foreground"}`}>
+                              <p className={`text-base font-medium px-4 impact:font-bold ${!isAvailable ? "line-through text-muted-foreground" : "text-foreground"}`}>
                                 {option.label}
                               </p>
                               {option.additionalPrice ? (
@@ -790,9 +790,9 @@ const ProductDetailsModal = ({
                                 </p>
                               ) : null}
                             </div>
-                            <div className="ml-4 mr-4 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-primary">
+                            <div className="ml-4 mr-4 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-primary impact:rounded-[3px] impact:border-2">
                               {isSelected ? (
-                                <div className="h-3 w-3 rounded-full bg-primary" />
+                                <div className="h-3 w-3 rounded-full bg-primary impact:rounded-[1px]" />
                               ) : null}
                             </div>
                           </button>
@@ -850,14 +850,14 @@ const ProductDetailsModal = ({
               <button
                 type="button"
                 onClick={handleClose}
-                className="mb-6 w-full rounded-xl border border-primary px-6 py-3 text-center text-base font-medium text-primary"
+                className="mb-6 w-full rounded-xl border border-primary px-6 py-3 text-center text-base font-medium text-primary impact:rounded-[3px] impact:border-2 impact:border-foreground impact:font-extrabold impact:uppercase impact:tracking-wide impact:text-foreground"
               >
                 Voltar pra loja
               </button>
               <ProductContact productName={product.name} />
             </div>
 
-            <div className="mt-8 -mx-5 border-t border-border/50 bg-background pb-8 block md:hidden">
+            <div className={`mt-8 -mx-5 border-t border-border/50 bg-background pb-8 block md:hidden impact:-mb-5 impact:border-t-0 impact:bg-ink impact:[&>footer]:mt-0 ${showPendingBanner ? "impact:pb-32" : "impact:pb-20"}`}>
               <SiteFooter />
             </div>
           </div>
@@ -887,24 +887,24 @@ const ProductDetailsModal = ({
               </button>
             ) : (
               <>
-                <div className="flex h-12 flex-1 items-center justify-between rounded-xl border border-border px-4">
+                <div className="flex h-12 flex-1 items-center justify-between rounded-xl border border-border px-4 impact:rounded-[3px] impact:border-0 impact:bg-foreground impact:px-1.5 impact:text-background impact:tabular-nums">
                   <button
                     type="button"
                     onClick={handleDecrease}
-                    className={`flex h-8 w-8 items-center justify-center ${displayQuantity <= 1 && quantityInCart === 0 ? "text-muted-foreground opacity-50 cursor-not-allowed" : "text-primary"}`}
+                    className={`flex h-8 w-8 items-center justify-center impact:h-9 impact:w-9 impact:rounded-[2px] impact:bg-background/15 impact:text-background ${displayQuantity <= 1 && quantityInCart === 0 ? "text-muted-foreground opacity-50 cursor-not-allowed" : "text-primary"}`}
                     disabled={displayQuantity <= 1 && quantityInCart === 0}
                     aria-label="Diminuir quantidade"
                   >
                     <Minus className="h-5 w-5" />
                   </button>
 
-                  <span className="text-base font-semibold">{displayQuantity}</span>
+                  <span className="text-base font-semibold impact:font-impact impact:text-xl impact:font-normal impact:leading-none">{displayQuantity}</span>
 
                   <button
                     type="button"
                     disabled={isAtLimit}
                     onClick={handleIncrease}
-                    className={`flex h-8 w-8 items-center justify-center ${isAtLimit ? "text-muted-foreground opacity-50 cursor-not-allowed" : "text-primary"}`}
+                    className={`flex h-8 w-8 items-center justify-center impact:h-9 impact:w-9 impact:rounded-[2px] ${isAtLimit ? "text-muted-foreground opacity-50 cursor-not-allowed impact:bg-background/10" : "text-primary impact:bg-primary impact:text-primary-foreground"}`}
                     aria-label="Aumentar quantidade"
                   >
                     <Plus className="h-5 w-5" />
@@ -915,7 +915,7 @@ const ProductDetailsModal = ({
                   type="button"
                   onClick={canCustomize ? handleBuy : quantityInCart > 0 ? undefined : handleBuy}
                   disabled={isPrimaryButtonDisabled}
-                  className={`flex h-12 flex-[2] items-center justify-between rounded-xl px-4 text-sm font-bold transition-opacity ${
+                  className={`flex h-12 flex-[2] items-center justify-between rounded-xl px-4 text-sm font-bold impact:rounded-[3px] impact:font-extrabold impact:uppercase impact:tracking-wide transition-opacity ${
                     !isPrimaryButtonDisabled
                       ? "bg-primary text-primary-foreground"
                       : "bg-muted text-muted-foreground cursor-not-allowed"

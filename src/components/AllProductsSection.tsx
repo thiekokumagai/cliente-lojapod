@@ -10,6 +10,8 @@ import { matchesProductSearch } from "@/utils/search";
 import { sortProducts } from "@/utils/sortProducts";
 import { useCategoryScrollSpyEnabled } from "@/hooks/useCategoryScrollSpy";
 import { cn } from "@/lib/utils";
+import { isImpactTemplate } from "@/lib/store-template";
+import ImpactSectionHeader from "@/components/impact/ImpactSectionHeader";
 import {
   Select,
   SelectContent,
@@ -236,10 +238,51 @@ const AllProductsSection = () => {
 
   const visible = sortedProducts.slice(0, effectiveVisibleCount);
 
+  // Mesmo seletor de ordenação nos dois visuais; no Impacto ele fica na faixa vermelha, com borda forte
+  const renderSortSelect = (impact: boolean) => (
+    <Select value={sortOption} onValueChange={handleSortChange}>
+      <SelectTrigger
+        className={cn(
+          "w-full h-11 bg-white border-slate-200 rounded-xl focus:ring-primary font-medium text-slate-700",
+          impact && "rounded-md border-2 border-foreground text-xs font-extrabold uppercase tracking-wide text-foreground sm:border-transparent",
+        )}
+      >
+        <SelectValue placeholder="Ordenar por" />
+      </SelectTrigger>
+      <SelectContent className="rounded-xl">
+        <SelectItem value="newest" className="font-medium rounded-md">Novidades (Mais recentes)</SelectItem>
+        <SelectItem value="category" className="font-medium rounded-md">Categoria</SelectItem>
+        <SelectItem value="a-z" className="font-medium rounded-md">Alfabética (A-Z)</SelectItem>
+        <SelectItem value="z-a" className="font-medium rounded-md">Alfabética (Z-A)</SelectItem>
+        <SelectItem value="lowest-price" className="font-medium rounded-md">Menor Preço</SelectItem>
+        <SelectItem value="highest-price" className="font-medium rounded-md">Maior Preço</SelectItem>
+        <SelectItem value="default" className="font-medium rounded-md">Mais Vendidos</SelectItem>
+      </SelectContent>
+    </Select>
+  );
+
+  const isImpact = isImpactTemplate(settings?.templateId);
+  const productsTitle =
+    normalizedSearch || selectedNicotineStrength
+      ? "Resultados encontrados"
+      : selectedCategory
+        ? selectedCategory
+        : isGroupedByCategory
+          ? "Cardápio por Categorias"
+          : "Todos os Produtos";
+
   return (
     <section id="produtos" className={isUrban ? "py-6 md:py-10" : "py-12 md:py-16"}>
       <div className={cn(isUrban ? "w-full px-0" : "mx-auto max-w-7xl px-4 md:px-8")}>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        {isImpact && (
+          <ImpactSectionHeader
+            icon={Package}
+            title={productsTitle}
+            actions={<div className="hidden w-[200px] sm:block">{renderSortSelect(true)}</div>}
+          />
+        )}
+        {isImpact && <div className="mt-3 sm:hidden">{renderSortSelect(true)}</div>}
+        <div className={cn("flex flex-col sm:flex-row sm:items-center justify-between gap-4", isImpact && "hidden")}>
           <div className="flex items-center gap-3">
             <Package className="h-6 w-6 text-primary" />
             <h2 className="font-display text-2xl font-bold text-foreground md:text-3xl">
@@ -254,20 +297,7 @@ const AllProductsSection = () => {
           </div>
           
           <div className="w-full sm:w-[200px]">
-            <Select value={sortOption} onValueChange={handleSortChange}>
-              <SelectTrigger className="w-full h-11 bg-white border-slate-200 rounded-xl focus:ring-primary font-medium text-slate-700">
-                <SelectValue placeholder="Ordenar por" />
-              </SelectTrigger>
-              <SelectContent className="rounded-xl">
-                <SelectItem value="newest" className="font-medium rounded-md">Novidades (Mais recentes)</SelectItem>
-                <SelectItem value="category" className="font-medium rounded-md">Categoria</SelectItem>
-                <SelectItem value="a-z" className="font-medium rounded-md">Alfabética (A-Z)</SelectItem>
-                <SelectItem value="z-a" className="font-medium rounded-md">Alfabética (Z-A)</SelectItem>
-                <SelectItem value="lowest-price" className="font-medium rounded-md">Menor Preço</SelectItem>
-                <SelectItem value="highest-price" className="font-medium rounded-md">Maior Preço</SelectItem>
-                <SelectItem value="default" className="font-medium rounded-md">Mais Vendidos</SelectItem>
-              </SelectContent>
-            </Select>
+            {!isImpact && renderSortSelect(false)}
           </div>
         </div>
 
@@ -282,8 +312,8 @@ const AllProductsSection = () => {
                 className="scroll-mt-28 space-y-4"
               >
                 {/* Título da Categoria */}
-                <div className="flex items-center gap-2 border-b border-border/60 pb-2">
-                  <h3 className="font-display text-xl font-bold tracking-tight text-foreground md:text-2xl">
+                <div className="flex items-center gap-2 border-b border-border/60 pb-2 impact:border-b-0 impact:border-l-4 impact:border-primary impact:pb-0 impact:pl-3">
+                  <h3 className="font-display text-xl font-bold tracking-tight text-foreground md:text-2xl impact:font-impact impact:text-2xl impact:font-normal impact:uppercase impact:leading-[1.15] impact:tracking-wide md:impact:text-3xl">
                     {group.categoryName}
                   </h3>
                 </div>

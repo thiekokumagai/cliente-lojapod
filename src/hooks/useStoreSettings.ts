@@ -85,7 +85,7 @@ interface StoreSettings {
   searchCity?: string;
   searchState?: string;
   restrictToCity?: boolean;
-  templateId?: 'classic' | 'menu-express' | 'urban' | 'urban';
+  templateId?: 'classic' | 'menu-express' | 'urban' | 'impacto';
   primaryColor?: string;
   secondaryColor?: string;
   priceColor?: string;

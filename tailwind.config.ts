@@ -16,6 +16,8 @@ export default {
       fontFamily: {
         display: ['"Space Grotesk"', 'sans-serif'],
         body: ['"Inter"', 'sans-serif'],
+        // Só carregada no template Impacto (ver src/lib/store-template.ts)
+        impact: ['"Anton"', 'Impact', '"Arial Narrow"', 'sans-serif'],
       },
       colors: {
         border: {
@@ -34,6 +36,12 @@ export default {
         },
         surface: {
           muted: "hsl(var(--surface-muted))",
+        },
+        // Fundo da página e rodapé escuro do template Impacto
+        canvas: "hsl(var(--canvas))",
+        ink: {
+          DEFAULT: "hsl(var(--ink))",
+          foreground: "hsl(var(--ink-foreground))",
         },
         primary: {
           DEFAULT: "hsl(var(--primary))",
@@ -78,9 +86,16 @@ export default {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        // Mesmos valores do Tailwind por padrão; o template Impacto troca as variáveis (src/index.css)
+        xl: "var(--radius-xl, 0.75rem)",
+        "2xl": "var(--radius-2xl, 1rem)",
+        "3xl": "var(--radius-3xl, 1.5rem)",
       },
       boxShadow: {
         "sticky-up": "var(--shadow-sticky-up)",
+        card: "0 0 0 1px rgb(0 0 0 / 0.05), 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 12px -4px rgb(0 0 0 / 0.06)",
+        "card-hover": "0 0 0 1px rgb(0 0 0 / 0.06), 0 2px 4px rgb(0 0 0 / 0.05), 0 12px 28px -8px rgb(0 0 0 / 0.14)",
+        float: "0 0 0 1px rgb(0 0 0 / 0.04), 0 8px 24px -6px rgb(0 0 0 / 0.18)",
       },
       keyframes: {
         "accordion-down": {
@@ -102,5 +117,11 @@ export default {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [
+    require("tailwindcss-animate"),
+    // impact:xxx só vale com data-template="impacto" no <html> (template Impacto); nas outras lojas não faz nada
+    ({ addVariant }: { addVariant: (name: string, selector: string) => void }) => {
+      addVariant("impact", '[data-template="impacto"] &');
+    },
+  ],
 } satisfies Config;

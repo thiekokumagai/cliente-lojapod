@@ -231,7 +231,7 @@ const StepIndicator = ({ currentStep }: { currentStep: CheckoutStep }) => {
             )}
             <div className="flex flex-col items-center gap-1">
               <div
-                className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${isDone || isActive ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold impact:rounded-[3px] impact:font-black ${isDone || isActive ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
                   }`}
               >
                 {isDone ? <Check className="h-3.5 w-3.5" /> : index + 1}
@@ -1874,17 +1874,17 @@ const CartSidebar = () => {
                       const idx = stepOrder.indexOf(step);
                       if (idx > 0) setStep(stepOrder[idx - 1]);
                     }}
-                    className="rounded-full p-1 text-primary-foreground/90"
+                    className="rounded-full p-1 text-primary-foreground/90 impact:flex impact:h-9 impact:w-9 impact:items-center impact:justify-center impact:rounded-md impact:bg-white/15 impact:text-primary-foreground"
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </button>
                 )}
                 <div>
-                  <p className="text-xs font-medium text-primary-foreground/80">Entrega rápida</p>
-                  <h2 className="text-lg font-bold">{step === "cart" ? "Sua Sacola" : "Finalizar pedido"}</h2>
+                  <p className="text-xs font-medium text-primary-foreground/80 impact:text-[11px] impact:font-bold impact:uppercase impact:tracking-[0.14em]">Entrega rápida</p>
+                  <h2 className="text-lg font-bold impact:font-impact impact:text-2xl impact:font-normal impact:uppercase impact:leading-[1.15] impact:tracking-wide">{step === "cart" ? "Sua Sacola" : "Finalizar pedido"}</h2>
                 </div>
               </div>
-              <button onClick={closeCart} className="rounded-full p-1 text-primary-foreground/90">
+              <button onClick={closeCart} className="rounded-full p-1 text-primary-foreground/90 impact:flex impact:h-9 impact:w-9 impact:items-center impact:justify-center impact:rounded-md impact:bg-white/15 impact:text-primary-foreground">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -2092,14 +2092,14 @@ const CartSidebar = () => {
                                   </button>
                                 </div>
                                 <div className="flex items-center justify-between">
-                                  <div className="flex items-center gap-1 rounded-full border border-border bg-card px-1 py-1">
+                                  <div className="flex items-center gap-1 rounded-full border border-border bg-card px-1 py-1 impact:rounded-[3px] impact:border-0 impact:bg-foreground impact:p-1 impact:tabular-nums">
                                     <button
                                       onClick={() => updateQuantity(item.product.id, item.quantity - 1, item.selectedVariation, item.orderBumpId, item.customizationLineId, item.observation)}
-                                      className="rounded-full p-1.5 text-muted-foreground hover:bg-secondary"
+                                      className="rounded-full p-1.5 text-muted-foreground hover:bg-secondary impact:rounded-[2px] impact:bg-background/15 impact:text-background impact:hover:bg-background/15"
                                     >
                                       <Minus className="h-3 w-3" />
                                     </button>
-                                    <span className="min-w-[28px] text-center text-sm font-semibold text-foreground">
+                                    <span className="min-w-[28px] text-center text-sm font-semibold text-foreground impact:font-impact impact:text-base impact:font-normal impact:leading-none impact:text-background">
                                       {item.quantity}
                                     </span>
                                     <button
@@ -2108,7 +2108,7 @@ const CartSidebar = () => {
                                         if (isAtLimit) return;
                                         updateQuantity(item.product.id, item.quantity + 1, item.selectedVariation, item.orderBumpId, item.customizationLineId, item.observation);
                                       }}
-                                      className={`rounded-full p-1.5 ${isAtLimit ? "bg-muted text-muted-foreground cursor-not-allowed opacity-50" : "bg-primary text-primary-foreground"}`}
+                                      className={`rounded-full p-1.5 impact:rounded-[2px] ${isAtLimit ? "bg-muted text-muted-foreground cursor-not-allowed opacity-50" : "bg-primary text-primary-foreground"}`}
                                     >
                                       <Plus className="h-3 w-3" />
                                     </button>
@@ -2172,7 +2172,7 @@ const CartSidebar = () => {
                         <User className="h-5 w-5" />
                       </div>
                       <div>
-                        <h3 className="text-sm font-semibold text-foreground">Seus dados</h3>
+                        <h3 className="text-sm font-semibold text-foreground impact:text-xs impact:font-extrabold impact:uppercase impact:tracking-[0.14em]">Seus dados</h3>
                         <p className="text-xs text-muted-foreground">Quem vai receber o pedido?</p>
                       </div>
                     </div>
@@ -2209,7 +2209,7 @@ const CartSidebar = () => {
                           className={
                             name || phone
                               ? "inline-flex items-center gap-1 text-sm font-medium text-primary"
-                              : "inline-flex shrink-0 items-center rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground"
+                              : "inline-flex shrink-0 items-center rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground impact:rounded-[3px] impact:px-3 impact:text-xs impact:font-extrabold impact:uppercase impact:tracking-wide"
                           }
                         >
                           {name || phone ? (
@@ -2226,7 +2226,7 @@ const CartSidebar = () => {
                   </div>
                   {storeSettings?.storePickupEnabled && (
                     <div className="rounded-3xl bg-card p-4 shadow-sm flex flex-col gap-3">
-                      <h3 className="text-sm font-semibold text-foreground text-center">Como deseja receber o seu pedido?</h3>
+                      <h3 className="text-sm font-semibold text-foreground text-center impact:text-xs impact:font-extrabold impact:uppercase impact:tracking-[0.14em]">Como deseja receber o seu pedido?</h3>
                       <div className="flex w-full gap-2 p-1 bg-muted/30 rounded-xl">
                         <button
                           type="button"
@@ -2261,7 +2261,7 @@ const CartSidebar = () => {
                           <MapPin className="h-5 w-5" />
                         </div>
                         <div>
-                          <h3 className="text-sm font-semibold text-foreground">Retirar na loja</h3>
+                          <h3 className="text-sm font-semibold text-foreground impact:text-xs impact:font-extrabold impact:uppercase impact:tracking-[0.14em]">Retirar na loja</h3>
                           <p className="text-xs text-muted-foreground">Venha buscar no nosso endereço</p>
                         </div>
                       </div>
@@ -2370,7 +2370,7 @@ const CartSidebar = () => {
                           <p className="text-sm font-semibold text-foreground">Cadastrar endereço</p>
                           <p className="text-xs text-muted-foreground">Informe onde deseja receber seu pedido</p>
                         </div>
-                        <span className="inline-flex shrink-0 items-center rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground">
+                        <span className="inline-flex shrink-0 items-center rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground impact:rounded-[3px] impact:px-3 impact:text-xs impact:font-extrabold impact:uppercase impact:tracking-wide">
                           Adicionar
                         </span>
                       </button>
@@ -2382,7 +2382,7 @@ const CartSidebar = () => {
                   <div className="rounded-3xl bg-card p-4 shadow-sm">
                     <div className="mb-4 flex items-center justify-between rounded-2xl border border-border bg-background p-4">
                       <div>
-                        <h3 className="text-sm font-semibold text-foreground">Observação do pedido</h3>
+                        <h3 className="text-sm font-semibold text-foreground impact:text-xs impact:font-extrabold impact:uppercase impact:tracking-[0.14em]">Observação do pedido</h3>
                         <p className="text-xs text-muted-foreground line-clamp-1">{orderNote || "Ex: tocar interfone, sem cebola..."}</p>
                       </div>
                       <button
@@ -2413,7 +2413,7 @@ const CartSidebar = () => {
                                   ? "Total (taxa a combinar)"
                                   : "Total com entrega"}
                             </span>
-                            <span className="text-lg font-bold text-primary">
+                            <span className="text-lg font-bold text-primary impact:font-impact impact:text-2xl impact:font-normal impact:leading-none impact:tracking-wide impact:text-foreground">
                               {formatPrice(totalAfterCoupon + (isAddressValid ? effectiveDeliveryFee : 0))}
                             </span>
                           </div>
@@ -2435,7 +2435,7 @@ const CartSidebar = () => {
                         {renderDeliveryStepBreakdown()}
                         <div className="mt-2 flex items-center justify-between border-t border-border pt-2 text-base">
                           <span className="font-medium text-muted-foreground">Total a pagar</span>
-                          <span className="text-lg font-bold text-primary">{formatPrice(totalAfterCoupon)}</span>
+                          <span className="text-lg font-bold text-primary impact:font-impact impact:text-2xl impact:font-normal impact:leading-none impact:tracking-wide impact:text-foreground">{formatPrice(totalAfterCoupon)}</span>
                         </div>
                       </>
                     )}
@@ -2450,7 +2450,7 @@ const CartSidebar = () => {
                         <Wallet className="h-5 w-5" />
                       </div>
                       <div>
-                        <h3 className="text-sm font-semibold text-foreground">Pagamento</h3>
+                        <h3 className="text-sm font-semibold text-foreground impact:text-xs impact:font-extrabold impact:uppercase impact:tracking-[0.14em]">Pagamento</h3>
                         <p className="text-xs text-muted-foreground">Escolha como deseja pagar</p>
                       </div>
                     </div>
@@ -2670,7 +2670,7 @@ const CartSidebar = () => {
                   />
 
                   <div className="rounded-3xl bg-card p-4 text-sm shadow-sm">
-                    <h3 className="mb-3 text-sm font-semibold text-foreground">Resumo</h3>
+                    <h3 className="mb-3 text-sm font-semibold text-foreground impact:text-xs impact:font-extrabold impact:uppercase impact:tracking-[0.14em]">Resumo</h3>
                     <div className="space-y-2">
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Subtotal</span>
@@ -2736,7 +2736,7 @@ const CartSidebar = () => {
                       <div className="border-t border-border pt-3">
                         <div className="flex justify-between text-base">
                           <span className="font-semibold text-foreground">Total</span>
-                          <span className="text-lg font-bold text-primary">{formatPrice(finalTotal)}</span>
+                          <span className="text-lg font-bold text-primary impact:font-impact impact:text-2xl impact:font-normal impact:leading-none impact:tracking-wide impact:text-foreground">{formatPrice(finalTotal)}</span>
                         </div>
                         {paymentMethod === "Cartão de Crédito" && creditMode === "parcelado" && (
                           <p className="mt-1 text-right text-xs text-muted-foreground">
@@ -2752,7 +2752,7 @@ const CartSidebar = () => {
               {step === "confirmation" && (
                 <div className="space-y-4 p-4">
                   <div className="rounded-3xl bg-card p-4 shadow-sm">
-                    <h3 className="mb-3 text-sm font-semibold text-foreground">
+                    <h3 className="mb-3 text-sm font-semibold text-foreground impact:text-xs impact:font-extrabold impact:uppercase impact:tracking-[0.14em]">
                       {deliveryModality === "STORE_PICKUP" ? "Retirada" : "Entrega"}
                     </h3>
                     <div className="space-y-2 text-sm">
@@ -2790,7 +2790,7 @@ const CartSidebar = () => {
                   </div>
 
                   <div className="rounded-3xl bg-card p-4 shadow-sm">
-                    <h3 className="mb-3 text-sm font-semibold text-foreground">Itens do pedido</h3>
+                    <h3 className="mb-3 text-sm font-semibold text-foreground impact:text-xs impact:font-extrabold impact:uppercase impact:tracking-[0.14em]">Itens do pedido</h3>
                     <div className="space-y-2">
                       {effectiveItems.map((item) => (
                         <div
@@ -2959,7 +2959,7 @@ const CartSidebar = () => {
                   )}
 
                   <div className="rounded-3xl bg-card p-4 text-sm shadow-sm">
-                    <h3 className="mb-3 text-sm font-semibold text-foreground">Pagamento e total</h3>
+                    <h3 className="mb-3 text-sm font-semibold text-foreground impact:text-xs impact:font-extrabold impact:uppercase impact:tracking-[0.14em]">Pagamento e total</h3>
                     <div className="space-y-2">
                       <div className="flex justify-between">
                         <span className="text-muted-foreground">Forma de pagamento</span>
@@ -3063,7 +3063,7 @@ const CartSidebar = () => {
                       <div className="border-t border-border pt-3">
                         <div className="flex justify-between text-base">
                           <span className="font-semibold text-foreground">Total</span>
-                          <span className="text-lg font-bold text-primary">{formatPrice(finalTotal)}</span>
+                          <span className="text-lg font-bold text-primary impact:font-impact impact:text-2xl impact:font-normal impact:leading-none impact:tracking-wide impact:text-foreground">{formatPrice(finalTotal)}</span>
                         </div>
                       </div>
                     </div>
@@ -3080,13 +3080,13 @@ const CartSidebar = () => {
                       <span className="text-muted-foreground">
                         Subtotal ({totalItems} {totalItems === 1 ? "item" : "itens"})
                       </span>
-                      <span className="text-lg font-bold text-primary">{formatPrice(effectiveTotalPrice)}</span>
+                      <span className="text-lg font-bold text-primary impact:font-impact impact:text-2xl impact:font-normal impact:leading-none impact:tracking-wide impact:text-foreground">{formatPrice(effectiveTotalPrice)}</span>
                     </div>
                     <button
                       type="button"
                       onClick={goToDelivery}
                       disabled={Boolean(minOrderSettings && !minOrderSettings.achieved)}
-                      className={`w-full rounded-2xl py-3.5 text-sm font-bold transition-colors ${
+                      className={`w-full rounded-2xl py-3.5 text-sm font-bold impact:font-extrabold impact:uppercase impact:tracking-wide transition-colors ${
                         minOrderSettings && !minOrderSettings.achieved
                           ? "bg-muted text-muted-foreground cursor-not-allowed"
                           : "bg-primary text-primary-foreground"
@@ -3100,7 +3100,7 @@ const CartSidebar = () => {
                 ) : (
                   <button
                     type="button"
-                    className="w-full rounded-2xl bg-muted py-3.5 text-sm font-bold text-muted-foreground"
+                    className="w-full rounded-2xl bg-muted py-3.5 text-sm font-bold impact:font-extrabold impact:uppercase impact:tracking-wide text-muted-foreground"
                   >
                     Escolha os produtos para continuar
                   </button>
@@ -3110,7 +3110,7 @@ const CartSidebar = () => {
                 <button
                   type="button"
                   onClick={goToPayment}
-                  className={`w-full rounded-2xl py-3.5 text-sm font-bold bg-primary text-primary-foreground`}
+                  className={`w-full rounded-2xl py-3.5 text-sm font-bold impact:font-extrabold impact:uppercase impact:tracking-wide bg-primary text-primary-foreground`}
                 >
                   {!isContactValid
                     ? "Adicionar seus dados"
@@ -3125,7 +3125,7 @@ const CartSidebar = () => {
                   type="button"
                   onClick={goToConfirmation}
                   disabled={!isPaymentValid}
-                  className={`w-full rounded-2xl py-3.5 text-sm font-bold ${isPaymentValid ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                  className={`w-full rounded-2xl py-3.5 text-sm font-bold impact:font-extrabold impact:uppercase impact:tracking-wide ${isPaymentValid ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
                     }`}
                 >
                   Revisar pedido
@@ -3150,7 +3150,7 @@ const CartSidebar = () => {
                     type="button"
                     onClick={finalizeOrder}
                     disabled={isSubmitting || Boolean(blockedPhoneError)}
-                    className={`flex w-full items-center justify-center rounded-2xl py-3.5 text-sm font-bold text-white transition-all ${
+                    className={`flex w-full items-center justify-center rounded-2xl py-3.5 text-sm font-bold impact:font-extrabold impact:uppercase impact:tracking-wide text-white transition-all ${
                       blockedPhoneError
                         ? "bg-rose-500/80 cursor-not-allowed opacity-90 shadow-none"
                         : "bg-primary text-primary-foreground disabled:opacity-70"
@@ -3190,7 +3190,7 @@ const CartSidebar = () => {
                     >
                       <ChevronLeft className="h-5 w-5" />
                     </button>
-                    <h3 className="text-base font-semibold text-foreground">Endereços</h3>
+                    <h3 className="text-base font-semibold text-foreground impact:font-impact impact:text-xl impact:font-normal impact:uppercase impact:leading-[1.15] impact:tracking-wide">Endereços</h3>
                   </div>
                   <div className="min-h-0 flex-1 overflow-y-auto bg-[#f7f7f7] p-4 overscroll-contain">
                     <button
@@ -3553,7 +3553,7 @@ const CartSidebar = () => {
                   <button
                     type="button"
                     onClick={handleCopyPix}
-                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-base font-bold text-primary-foreground transition-all hover:brightness-105 active:scale-[0.99]"
+                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-4 text-base font-bold impact:font-extrabold impact:uppercase impact:tracking-wide text-primary-foreground transition-all hover:brightness-105 active:scale-[0.99]"
                   >
                     <Copy className="h-5 w-5" />
                     Pix Copia e Cola
@@ -3562,7 +3562,7 @@ const CartSidebar = () => {
                   <button
                     type="button"
                     onClick={handleSendWhatsApp}
-                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#0f766e] py-4 text-base font-bold text-white shadow-md shadow-[#0f766e]/20 hover:brightness-105 active:scale-[0.99] transition-all"
+                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#0f766e] py-4 text-base font-bold impact:font-extrabold impact:uppercase impact:tracking-wide text-white shadow-md shadow-[#0f766e]/20 hover:brightness-105 active:scale-[0.99] transition-all"
                   >
                     <MessageCircle className="h-5 w-5" />
                     Enviar via WhatsApp
@@ -3583,7 +3583,7 @@ const CartSidebar = () => {
                 <button type="button" onClick={() => setIsContactModalOpen(false)} className="rounded-full p-1 text-muted-foreground" aria-label="Voltar">
                   <ChevronLeft className="h-5 w-5" />
                 </button>
-                <h3 className="text-base font-semibold text-foreground">Seus dados</h3>
+                <h3 className="text-base font-semibold text-foreground impact:font-impact impact:text-xl impact:font-normal impact:uppercase impact:leading-[1.15] impact:tracking-wide">Seus dados</h3>
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto bg-[#f7f7f7] p-4 overscroll-contain">
                 <div className="space-y-4">
@@ -3620,7 +3620,7 @@ const CartSidebar = () => {
               <button type="button" onClick={() => setIsNoteModalOpen(false)} className="rounded-full p-1 text-muted-foreground" aria-label="Voltar">
                 <X className="h-5 w-5" />
               </button>
-              <h3 className="text-base font-semibold text-foreground">Observação do pedido</h3>
+              <h3 className="text-base font-semibold text-foreground impact:font-impact impact:text-xl impact:font-normal impact:uppercase impact:leading-[1.15] impact:tracking-wide">Observação do pedido</h3>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-4 overscroll-contain">
               <textarea
@@ -3649,7 +3649,7 @@ const CartSidebar = () => {
                 <button type="button" onClick={() => setIsCouponModalOpen(false)} className="rounded-full p-1 text-muted-foreground" aria-label="Voltar">
                   <ChevronLeft className="h-5 w-5" />
                 </button>
-                <h3 className="text-base font-semibold text-foreground">Cupom de desconto</h3>
+                <h3 className="text-base font-semibold text-foreground impact:font-impact impact:text-xl impact:font-normal impact:uppercase impact:leading-[1.15] impact:tracking-wide">Cupom de desconto</h3>
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto bg-[#f7f7f7] p-4 overscroll-contain">
                 <label className="mb-2 block text-sm font-medium text-foreground">Código do cupom</label>
@@ -3691,7 +3691,7 @@ const CartSidebar = () => {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-border px-4 py-4">
-              <h3 className="text-base font-semibold text-foreground">Vai precisar de troco?</h3>
+              <h3 className="text-base font-semibold text-foreground impact:font-impact impact:text-xl impact:font-normal impact:uppercase impact:leading-[1.15] impact:tracking-wide">Vai precisar de troco?</h3>
               <button
                 type="button"
                 onClick={() => setIsCashModalOpen(false)}
@@ -3772,7 +3772,7 @@ const CartSidebar = () => {
         <div className="fixed inset-0 z-[95] flex flex-col justify-end bg-black/60 p-0 md:items-center md:justify-center md:p-4" onClick={() => setIsCreditModalOpen(false)}>
           <div className="relative flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-card shadow-xl md:max-w-md md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center border-b border-border px-4 py-4">
-              <h3 className="text-base font-semibold text-foreground">Pagamento no Crédito</h3>
+              <h3 className="text-base font-semibold text-foreground impact:font-impact impact:text-xl impact:font-normal impact:uppercase impact:leading-[1.15] impact:tracking-wide">Pagamento no Crédito</h3>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-4 overscroll-contain">
               <div className={`grid ${creditInstallmentsOptions.filter(i => i.value >= 2).length > 0 ? 'grid-cols-2' : 'grid-cols-1'} gap-2 mb-4`}>

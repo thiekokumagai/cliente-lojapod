@@ -1,7 +1,7 @@
 import { useRef, useState, useEffect } from "react";
 import SearchFilterButton from "@/components/SearchFilterButton";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, LayoutGrid, Search, X } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
 import { useCategories } from "@/hooks/useProducts";
 import { useStoreSettings } from "@/hooks/useStoreSettings";
@@ -13,6 +13,8 @@ import {
   useCategoryScrollSpyEnabled,
 } from "@/hooks/useCategoryScrollSpy";
 import { cn } from "@/lib/utils";
+import { isImpactTemplate } from "@/lib/store-template";
+import ImpactSectionHeader from "@/components/impact/ImpactSectionHeader";
 
 /** Tempo máximo de pausa do scroll-spy durante a rolagem causada por um toque. */
 const PROGRAMMATIC_SCROLL_LOCK_MS = 1000;
@@ -193,7 +195,7 @@ const CategoriesSection = () => {
   const scrollByAmount = (direction: "left" | "right") => {
     const container = scrollRef.current;
     if (!container) return;
-    const amount = Math.min(320, container.clientWidth * 0.75);
+    const amount = Math.min(isImpactTemplate(settings?.templateId) ? 480 : 320, container.clientWidth * 0.75);
     container.scrollBy({
       left: direction === "left" ? -amount : amount,
       behavior: "smooth",
@@ -201,6 +203,118 @@ const CategoriesSection = () => {
   };
 
   const isMenuExpress = settings?.templateId === "menu-express";
+  const isImpact = isImpactTemplate(settings?.templateId);
+
+  const clearCategoryFilter = () => {
+    setSelectedCategory(null);
+    setSelectedNicotineStrength(null);
+  };
+
+  if (isImpact) {
+    const arrowClass =
+      "flex h-9 w-9 items-center justify-center rounded-md bg-background text-foreground transition-opacity disabled:cursor-default disabled:opacity-40";
+
+    return (
+      <section
+        ref={sectionRef}
+        id="categorias"
+        className={cn("pb-2 pt-8 md:pt-12", !hasBanner && "pt-4 md:pt-10")}
+      >
+        <div className="mx-auto max-w-7xl px-4 md:px-8">
+          <ImpactSectionHeader
+            title="Categorias"
+            icon={LayoutGrid}
+            actions={
+              <>
+                {selectedCategory && (
+                  <button
+                    type="button"
+                    onClick={clearCategoryFilter}
+                    className="flex h-9 items-center gap-1.5 rounded-md bg-background px-3 text-xs font-black uppercase tracking-wide text-primary"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                    Limpar filtro
+                  </button>
+                )}
+                <div className="hidden items-center gap-1.5 md:flex">
+                  <button
+                    type="button"
+                    onClick={() => scrollByAmount("left")}
+                    disabled={!canScrollLeft}
+                    aria-label="Ver categorias anteriores"
+                    className={arrowClass}
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollByAmount("right")}
+                    disabled={!canScrollRight}
+                    aria-label="Ver próximas categorias"
+                    className={arrowClass}
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                </div>
+              </>
+            }
+          />
+
+          <div
+            ref={scrollRef}
+            className="rail -mx-4 mt-5 overflow-x-auto scroll-smooth px-4 scroll-px-4 md:mx-0 md:px-0 md:scroll-px-0"
+          >
+            <div className="flex min-w-max gap-3 pb-3 pt-1 md:gap-4">
+              {isLoading
+                ? Array.from({ length: 8 }).map((_, i) => (
+                    <div key={i} className="flex w-[84px] shrink-0 flex-col items-center gap-2 md:w-[112px]">
+                      <div className="aspect-square w-full animate-pulse rounded-md bg-muted" />
+                      <div className="h-3 w-14 animate-pulse rounded-md bg-muted" />
+                    </div>
+                  ))
+                : categories.map((cat) => {
+                    const isActive = selectedCategory === cat.name;
+                    return (
+                      <button
+                        key={cat.name}
+                        type="button"
+                        onClick={() => handleCategoryChange(cat.name, cat.id, isActive)}
+                        aria-pressed={isActive}
+                        className="group flex w-[84px] shrink-0 flex-col items-center gap-2 [-webkit-tap-highlight-color:transparent] md:w-[112px]"
+                      >
+                        <div
+                          className={cn(
+                            "relative aspect-square w-full overflow-hidden rounded-md bg-background shadow-card transition-[transform,box-shadow] duration-200",
+                            !isActive &&
+                              "[@media(hover:hover)]:group-hover:-translate-y-0.5 [@media(hover:hover)]:group-hover:shadow-card-hover",
+                          )}
+                        >
+                          {cat.image ? (
+                            <img src={cat.image} alt={cat.name} loading="lazy" className="h-full w-full object-cover" />
+                          ) : (
+                            <div className="h-full w-full bg-muted" />
+                          )}
+                          {isActive && (
+                            <span className="pointer-events-none absolute inset-0 rounded-[inherit] ring-[3px] ring-inset ring-primary" />
+                          )}
+                        </div>
+                        <span
+                          className={cn(
+                            "line-clamp-1 text-center text-[11px] font-extrabold uppercase tracking-wide md:text-xs",
+                            isActive ? "text-primary" : "text-fg-secondary",
+                          )}
+                        >
+                          {cat.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section
@@ -218,7 +332,25 @@ const CategoriesSection = () => {
     >
 
       <div className="mx-auto max-w-7xl px-4 md:px-8">
-        {!isMenuExpress && (
+        {isImpact && (
+          <ImpactSectionHeader
+            title="Categorias"
+            icon={LayoutGrid}
+            actions={
+              selectedCategory ? (
+                <button
+                  type="button"
+                  onClick={clearCategoryFilter}
+                  className="h-9 rounded-md bg-background px-3 text-xs font-black uppercase tracking-wide text-primary"
+                >
+                  Limpar filtro
+                </button>
+              ) : undefined
+            }
+          />
+        )}
+
+        {!isMenuExpress && !isImpact && (
           <div className="flex items-center justify-between gap-4">
             <h2 className="font-display text-2xl font-bold text-foreground md:text-3xl">
               Categorias
@@ -266,13 +398,13 @@ const CategoriesSection = () => {
           </div>
         )}
 
-        <div className={cn("relative", !isMenuExpress && "mt-6")}>
+        <div className={cn("relative", !isMenuExpress && "mt-6 impact:mt-5")}>
           {canScrollLeft && (
             <button
               type="button"
               onClick={() => scrollByAmount("left")}
               aria-label="Ver categorias anteriores"
-              className="absolute left-[-16px] top-[42px] z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background shadow-md md:left-0"
+              className="absolute left-[-16px] top-[42px] z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background shadow-md md:left-0 impact:rounded-md impact:border-0 impact:shadow-float"
             >
               <ChevronLeft className="h-5 w-5 text-primary" />
             </button>
@@ -283,7 +415,7 @@ const CategoriesSection = () => {
               type="button"
               onClick={() => scrollByAmount("right")}
               aria-label="Ver próximas categorias"
-              className="absolute right-[-16px] top-[42px] z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background shadow-md md:right-0"
+              className="absolute right-[-16px] top-[42px] z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background shadow-md md:right-0 impact:rounded-md impact:border-0 impact:shadow-float"
             >
               <ChevronRight className="h-5 w-5 text-primary" />
             </button>
@@ -349,7 +481,7 @@ const CategoriesSection = () => {
                     >
                       <div
                         className={cn(
-                          "overflow-hidden rounded-full border-2 bg-secondary p-1",
+                          "overflow-hidden rounded-full border-2 bg-secondary p-1 impact:rounded-md impact:border-[3px] impact:bg-card impact:shadow-card",
                           isActive ? "border-primary" : "border-transparent"
                         )}
                       >
@@ -357,16 +489,16 @@ const CategoriesSection = () => {
                           <img
                             src={cat.image}
                             alt={cat.name}
-                            className="aspect-square w-20 rounded-full object-cover md:w-24"
+                            className="aspect-square w-20 rounded-full object-cover md:w-24 impact:rounded-[3px]"
                           />
                         ) : (
-                          <div className="aspect-square w-20 rounded-full bg-muted md:w-24" />
+                          <div className="aspect-square w-20 rounded-full bg-muted md:w-24 impact:rounded-[3px]" />
                         )}
                       </div>
                       <span
                         className={cn(
-                          "text-center text-xs font-medium md:text-sm",
-                          isActive ? "text-primary" : "text-muted-foreground"
+                          "text-center text-xs font-medium md:text-sm impact:text-[11px] impact:font-extrabold impact:uppercase impact:tracking-wide md:impact:text-xs",
+                          isActive ? "text-primary" : "text-muted-foreground impact:text-foreground"
                         )}
                       >
                         {cat.name}

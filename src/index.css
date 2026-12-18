@@ -59,6 +59,19 @@
     --sidebar-accent-foreground: 0 0% 20%;
     --sidebar-border: 0 0% 90%;
     --sidebar-ring: 0 85% 50%;
+
+    /* Fundo da página e rodapé escuro do template Impacto */
+    --canvas: 240 5% 97%;
+    --ink: 240 6% 10%;
+    --ink-foreground: 240 5% 92%;
+  }
+
+  /* Template Impacto: só vale com data-template="impacto" no <html> (src/lib/store-template.ts) */
+  [data-template="impacto"] {
+    --radius: 0.75rem;
+    --radius-xl: 3px;
+    --radius-2xl: 6px;
+    --radius-3xl: 6px;
   }
 }
 
@@ -131,6 +144,18 @@
 }
 
 @layer utilities {
+  /* Trilho de rolagem lateral sem barra visível (categorias e sugestões) */
+  .rail {
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+  .rail > * {
+    scroll-snap-align: start;
+  }
+
   .text-gradient {
     background: var(--brand-gradient);
     -webkit-background-clip: text;
